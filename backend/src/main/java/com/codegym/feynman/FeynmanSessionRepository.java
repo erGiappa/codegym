@@ -1,0 +1,16 @@
+package com.codegym.feynman;
+
+import java.util.List;
+import java.util.Optional;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface FeynmanSessionRepository extends JpaRepository<FeynmanSession, Long> {
+
+    Optional<FeynmanSession> findFirstByTopicIdAndStatusOrderByIdDesc(Long topicId, FeynmanStatus status);
+
+    boolean existsByTopicIdAndStatus(Long topicId, FeynmanStatus status);
+
+    /** Sessioni ancora aperte con almeno un tentativo: i "ripassi" da completare. */
+    List<FeynmanSession> findTop5ByStatusAndBestScoreIsNotNullOrderByUpdatedAtDesc(FeynmanStatus status);
+}

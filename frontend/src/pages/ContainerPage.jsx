@@ -6,6 +6,7 @@ import ItemForm from '../catalog/ItemForm.jsx';
 import { itemPath, KINDS } from '../catalog/kinds.js';
 import { useCatalogItem } from '../catalog/useCatalogItem.js';
 import ExercisesSection from '../exercise/ExercisesSection.jsx';
+import TopicProgress from '../progress/TopicProgress.jsx';
 
 /** Pagina di una materia, un modulo o un argomento: descrizione, modifica ed elenco dei figli. */
 export default function ContainerPage({ kind }) {
@@ -59,6 +60,8 @@ export default function ContainerPage({ kind }) {
             </div>
           </div>
           {item.description && <p className="muted">{item.description}</p>}
+          {kind === 'topic' && <TopicProgress topicId={id} />}
+          {kind === 'topic' && <p><Link to={`/topics/${id}/feynman`}>Spiega con il metodo Feynman</Link></p>}
         </>
       )}
       {actionError && <p className="error">{actionError}</p>}

@@ -55,20 +55,20 @@ Aggiornare questo file al completamento di ogni step.
 
 ## Fase 3 — Progressi e Dashboard
 
-- [ ] Migrazione: `topic_progress`
-- [ ] Logica degli stati (NOT_STARTED / STUDYING / PRACTICED / MASTERED) con regole deterministiche
-- [ ] API progressi e statistiche
-- [ ] Dashboard: avanzamento, ultimi argomenti, esercizi in sospeso, ripassi Feynman
-- [ ] Sostituire la pagina provvisoria "Stato del sistema"
+- [x] Migrazione: `topic_progress`
+- [x] Logica degli stati (NOT_STARTED / STUDYING / PRACTICED / MASTERED) con regole deterministiche
+- [x] API progressi e statistiche
+- [x] Dashboard: avanzamento, ultimi argomenti, esercizi in sospeso, ripassi Feynman
+- [x] Sostituire la pagina provvisoria "Stato del sistema"
 
 ## Fase 4 — Metodo Feynman
 
-- [ ] Migrazione: `feynman_session`
-- [ ] Client Ollama (`RestClient`) con output JSON strutturato
-- [ ] Valutazione: punteggio, concetti corretti, lacune, errori concettuali, domande di approfondimento
-- [ ] API sessioni Feynman con iterazione
-- [ ] Frontend: spiegazione, feedback, risposte alle domande
-- [ ] `MASTERED` solo con conferma dell'utente o regole deterministiche
+- [x] Migrazione: `feynman_session` (più `feynman_attempt` per lo storico delle iterazioni)
+- [x] Client Ollama (`RestClient`) con output JSON strutturato
+- [x] Valutazione: punteggio, concetti corretti, lacune, errori concettuali, domande di approfondimento
+- [x] API sessioni Feynman con iterazione
+- [x] Frontend: spiegazione, feedback, risposte alle domande
+- [x] `MASTERED` solo con conferma dell'utente o regole deterministiche (regola: studiato + esercizi tutti superati + sessione Feynman superata con punteggio ≥ 80)
 
 ## Fase 5 — AI Learning Coach
 

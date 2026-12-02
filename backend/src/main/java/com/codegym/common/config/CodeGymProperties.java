@@ -11,6 +11,6 @@ public record CodeGymProperties(Auth auth, Ollama ollama) {
     public record Auth(String username, String password) {
     }
 
-    public record Ollama(String baseUrl) {
+    public record Ollama(String baseUrl, String model) {
     }
 }

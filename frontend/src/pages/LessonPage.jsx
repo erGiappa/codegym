@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import Markdown from 'react-markdown';
 import { apiRequest } from '../api/client.js';
@@ -14,6 +14,14 @@ export default function LessonPage() {
   const { item, setItem, error, reload } = useCatalogItem('lesson', id);
   const [editing, setEditing] = useState(false);
   const [actionError, setActionError] = useState(null);
+  const topicId = item?.parentId;
+
+  // Aprire una lezione registra lo studio dell'argomento (idempotente, errori non bloccanti).
+  useEffect(() => {
+    if (!topicId) return;
+    apiRequest(`/topics/${topicId}/progress/studied`, { method: 'PUT' })
+      .catch((e) => console.warn('Progresso non registrato:', e.message));
+  }, [id, topicId]);
 
   if (error) return <section className="card"><p className="error">{error}</p><Link to="/">Torna alle materie</Link></section>;
   if (!item) return <p className="centered">Caricamento…</p>;

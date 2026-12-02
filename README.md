@@ -61,6 +61,35 @@ docker build -t codegym-sandbox:1 infra/sandbox
 
 Test di sicurezza della sandbox (backend avviato): `./infra/sandbox/security-check.sh`.
 
+## Progressi e dashboard (Fase 3)
+
+Ogni argomento ha uno stato calcolato da regole deterministiche (`ProgressRules`):
+
+- **Da iniziare**: nessuna lezione aperta e nessun esercizio superato.
+- **In studio**: almeno una lezione dell'argomento è stata aperta.
+- **Praticato**: almeno un esercizio dell'argomento è stato superato.
+- **Padroneggiato**: argomento studiato, tutti i suoi esercizi superati e una sessione Feynman superata.
+
+Aprire una lezione registra lo studio; eseguire un esercizio o crearlo/eliminarlo ricalcola lo stato.
+La dashboard (pagina iniziale) mostra l'avanzamento, gli ultimi argomenti attivi, gli esercizi in sospeso
+e i ripassi Feynman.
+
+Dopo aver cambiato il backend va riavviato: Flyway applica la migrazione `V4__progress.sql`.
+
+## Metodo Feynman (Fase 4)
+
+Dalla pagina di un argomento, «Spiega con il metodo Feynman» apre una sessione: scrivi la spiegazione con parole
+tue e il coach la confronta con le lezioni dell'argomento. La valutazione indica punteggio (0–100), concetti
+spiegati bene, lacune, errori concettuali e domande di approfondimento. Puoi riscrivere la spiegazione tenendo
+conto delle domande: ogni tentativo resta nello storico. Con almeno 80/100 la sessione è superata.
+
+La valutazione usa un modello locale tramite Ollama (`OLLAMA_MODEL` in `.env`, di default `qwen3:4b`).
+Il modello deve essere già scaricato (`ollama pull qwen3:4b`). Con più tentativi la valutazione può richiedere
+fino a un minuto. Se Ollama non è in esecuzione l'interfaccia mostra l'errore e la spiegazione resta nel campo.
+
+Limiti noti del modello locale: il punteggio può essere severo o indulgente e a volte segnala come errore una
+riformulazione corretta. Le lezioni fanno da riferimento: un argomento senza contenuto non può essere valutato.
+
 ## Sicurezza
 
 - Docker Desktop → Settings → Resources → File sharing: rimuovi `/Users` e lascia solo le cartelle strettamente necessarie.

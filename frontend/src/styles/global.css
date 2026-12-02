@@ -410,3 +410,172 @@ pre.output {
 pre.error-output {
   color: var(--ko);
 }
+
+/* Fase 3: dashboard e progressi */
+.dashboard-section {
+  margin-top: 1.75rem;
+}
+
+.dashboard-section h2 {
+  margin-bottom: 0.5rem;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 0.75rem;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.stat-value {
+  font-size: 1.75rem;
+  font-weight: 600;
+}
+
+.stat-label {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.progress-track {
+  height: 0.5rem;
+  margin-top: 0.75rem;
+  background: var(--border);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: var(--ok);
+  transition: width 0.3s ease;
+}
+
+.status-badge {
+  display: inline-block;
+  margin: 0 0.5rem;
+  padding: 0.1rem 0.55rem;
+  font-size: 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.status-badge.STUDYING {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.status-badge.PRACTICED {
+  border-color: var(--ok);
+  color: var(--ok);
+}
+
+.status-badge.MASTERED {
+  border-color: var(--ok);
+  background: var(--ok);
+  color: var(--bg);
+}
+
+.topic-progress {
+  margin: 0.5rem 0 0;
+}
+
+.topic-progress .status-badge {
+  margin-left: 0;
+}
+
+/* Fase 4: metodo Feynman */
+.feynman-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 1rem 0;
+}
+
+.feynman-form label {
+  font-weight: 600;
+}
+
+.feynman-form textarea {
+  width: 100%;
+  resize: vertical;
+  box-sizing: border-box;
+}
+
+.feynman-form-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.feynman-score-line {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  margin: 1rem 0 0.5rem;
+}
+
+.feynman-score {
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--ko);
+}
+
+.feynman-score.passed {
+  color: var(--ok);
+}
+
+.feynman-score.small {
+  font-size: 0.95rem;
+}
+
+.feynman-block {
+  margin-top: 1rem;
+}
+
+.feynman-block h3 {
+  margin: 0 0 0.35rem;
+  font-size: 1rem;
+}
+
+.feynman-block ul {
+  margin: 0;
+  padding-left: 1.2rem;
+  line-height: 1.5;
+}
+
+.feynman-passed {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 1rem;
+  border: 1px solid var(--ok);
+  border-radius: var(--radius);
+  margin: 1rem 0;
+}
+
+.feynman-history {
+  margin-top: 1.5rem;
+}
+
+.feynman-history h2 {
+  font-size: 1.1rem;
+}
+
+.feynman-old-text {
+  white-space: pre-wrap;
+  color: var(--muted);
+  margin: 0.5rem 0 0;
+}

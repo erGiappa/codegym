@@ -17,6 +17,8 @@ import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
 import com.codegym.catalog.NotFoundException;
+import com.codegym.ollama.OllamaResponseException;
+import com.codegym.ollama.OllamaUnavailableException;
 import com.codegym.sandbox.SandboxBusyException;
 import com.codegym.sandbox.SandboxUnavailableException;
 
@@ -58,6 +60,16 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(SandboxBusyException.class)
     ProblemDetail busy(SandboxBusyException ex) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.SERVICE_UNAVAILABLE, ex.getMessage());
+    }
+
+    @ExceptionHandler(OllamaUnavailableException.class)
+    ProblemDetail aiUnavailable(OllamaUnavailableException ex) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.SERVICE_UNAVAILABLE, ex.getMessage());
+    }
+
+    @ExceptionHandler(OllamaResponseException.class)
+    ProblemDetail aiBadResponse(OllamaResponseException ex) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_GATEWAY, ex.getMessage());
     }
 
     @ExceptionHandler(SandboxUnavailableException.class)

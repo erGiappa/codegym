@@ -17,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.codegym.catalog.CatalogService;
 import com.codegym.catalog.NotFoundException;
+import com.codegym.progress.ProgressService;
 import com.codegym.sandbox.CodeExecutor;
 import com.codegym.sandbox.ExecutionResult;
 
@@ -38,13 +39,15 @@ public class ExerciseService {
     private final SubmissionRepository submissions;
     private final CatalogService catalog;
     private final CodeExecutor executor;
+    private final ProgressService progress;
 
     public ExerciseService(ExerciseRepository exercises, SubmissionRepository submissions,
-                           CatalogService catalog, CodeExecutor executor) {
+                           CatalogService catalog, CodeExecutor executor, ProgressService progress) {
         this.exercises = exercises;
         this.submissions = submissions;
         this.catalog = catalog;
         this.executor = executor;
+        this.progress = progress;
     }
 
     // ---------- CRUD ----------
@@ -68,7 +71,9 @@ public class ExerciseService {
         Exercise e = new Exercise();
         e.setTopicId(topicId);
         apply(e, req);
-        return toResponse(exercises.saveAndFlush(e), null);
+        ExerciseResponse created = toResponse(exercises.saveAndFlush(e), null);
+        progress.refresh(topicId);
+        return created;
     }
 
     @Transactional
@@ -81,8 +86,10 @@ public class ExerciseService {
 
     @Transactional
     public void delete(Long id) {
-        exercises.delete(find(id));
+        Exercise e = find(id);
+        exercises.delete(e);
         exercises.flush();
+        progress.refresh(e.getTopicId());
     }
 
     // ---------- Bozze ----------
@@ -133,6 +140,7 @@ public class ExerciseService {
         s.setPassedCount(passed);
         s.setTotalCount(tests.size());
         s = submissions.save(s);
+        progress.refresh(e.getTopicId());
 
         return new RunResponse(s.getId(), overall.name(), result.compileOutput(), passed, tests.size(), cases);
     }

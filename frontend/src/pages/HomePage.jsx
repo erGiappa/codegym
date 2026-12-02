@@ -3,16 +3,23 @@ import { Link } from 'react-router-dom';
 import { apiRequest } from '../api/client.js';
 import ItemForm from '../catalog/ItemForm.jsx';
 import { itemPath } from '../catalog/kinds.js';
+import Dashboard from '../progress/Dashboard.jsx';
 
-/** Elenco delle materie: punto di ingresso del catalogo. */
+/** Pagina iniziale: dashboard dei progressi, poi l'elenco delle materie (punto di ingresso del catalogo). */
 export default function HomePage() {
   const [subjects, setSubjects] = useState(null);
+  const [dashboard, setDashboard] = useState(null);
   const [error, setError] = useState(null);
   const [creating, setCreating] = useState(false);
 
   const load = useCallback(async () => {
     try {
-      setSubjects(await apiRequest('/subjects'));
+      const [loadedSubjects, loadedDashboard] = await Promise.all([
+        apiRequest('/subjects'),
+        apiRequest('/progress/dashboard'),
+      ]);
+      setSubjects(loadedSubjects);
+      setDashboard(loadedDashboard);
     } catch (e) {
       setError(e.message);
     }
@@ -29,24 +36,31 @@ export default function HomePage() {
   };
 
   return (
-    <section className="card">
-      <div className="page-head">
-        <h1>Materie</h1>
-        {!creating && <button type="button" onClick={() => setCreating(true)}>Nuova materia</button>}
-      </div>
-      {creating && (
-        <ItemForm kind="subject" submitLabel="Crea materia" onSubmit={create} onCancel={() => setCreating(false)} />
-      )}
-      {error && <p className="error">{error}</p>}
-      {subjects && subjects.length === 0 && !creating && <p className="muted">Nessuna materia: creane una per iniziare.</p>}
-      <ul className="catalog-list">
-        {subjects?.map((s) => (
-          <li key={s.id}>
-            <Link to={itemPath('subject', s.id)}>{s.title}</Link>
-            {s.description && <span className="muted">{s.description}</span>}
-          </li>
-        ))}
-      </ul>
-    </section>
+    <>
+      <section className="card">
+        <h1>Dashboard</h1>
+        {error && <p className="error">{error}</p>}
+        {dashboard ? <Dashboard data={dashboard} /> : !error && <p>Caricamento…</p>}
+      </section>
+
+      <section className="card">
+        <div className="page-head">
+          <h2>Materie</h2>
+          {!creating && <button type="button" onClick={() => setCreating(true)}>Nuova materia</button>}
+        </div>
+        {creating && (
+          <ItemForm kind="subject" submitLabel="Crea materia" onSubmit={create} onCancel={() => setCreating(false)} />
+        )}
+        {subjects && subjects.length === 0 && !creating && <p className="muted">Nessuna materia: creane una per iniziare.</p>}
+        <ul className="catalog-list">
+          {subjects?.map((s) => (
+            <li key={s.id}>
+              <Link to={itemPath('subject', s.id)}>{s.title}</Link>
+              {s.description && <span className="muted">{s.description}</span>}
+            </li>
+          ))}
+        </ul>
+      </section>
+    </>
   );
 }
