@@ -24,7 +24,7 @@ Aggiornare questo file al completamento di ogni step.
 - [x] Frontend Vite/React con pagina di login e stato del sistema
 - [x] Verifica: accesso dall'IP di rete; solo la porta 80 esposta sulla LAN
 - [x] README con istruzioni di avvio
-- [ ] Rimuovere `/Users` dalla condivisione file di Docker Desktop
+- [x] Rimuovere `/Users` dalla condivisione file di Docker Desktop
 - [x] Inizializzare il repository Git e primo commit
 
 ## Fase 1 — Catalogo
