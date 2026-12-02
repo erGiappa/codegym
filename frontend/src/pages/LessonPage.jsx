@@ -1,0 +1,61 @@
+import { useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import Markdown from 'react-markdown';
+import { apiRequest } from '../api/client.js';
+import Breadcrumb from '../catalog/Breadcrumb.jsx';
+import ItemForm from '../catalog/ItemForm.jsx';
+import { itemPath } from '../catalog/kinds.js';
+import { useCatalogItem } from '../catalog/useCatalogItem.js';
+
+/** Lezione: testo in Markdown (renderizzato senza HTML grezzo) con modifica ed eliminazione. */
+export default function LessonPage() {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const { item, setItem, error, reload } = useCatalogItem('lesson', id);
+  const [editing, setEditing] = useState(false);
+  const [actionError, setActionError] = useState(null);
+
+  if (error) return <section className="card"><p className="error">{error}</p><Link to="/">Torna alle materie</Link></section>;
+  if (!item) return <p className="centered">Caricamento…</p>;
+
+  const save = async (values) => {
+    setItem(await apiRequest(`/lessons/${id}`, { method: 'PUT', body: { ...values, version: item.version } }));
+    setEditing(false);
+  };
+
+  const remove = async () => {
+    if (!window.confirm(`Eliminare la lezione "${item.title}"?`)) return;
+    try {
+      await apiRequest(`/lessons/${id}`, { method: 'DELETE' });
+      const parent = item.breadcrumb.at(-1);
+      navigate(itemPath(parent.kind, parent.id));
+    } catch (e) {
+      setActionError(e.message);
+    }
+  };
+
+  return (
+    <section className="card">
+      <Breadcrumb crumbs={item.breadcrumb} current={item.title} />
+      {editing ? (
+        <ItemForm kind="lesson" initial={item} submitLabel="Salva" onSubmit={save} onCancel={() => setEditing(false)} onReload={async () => { await reload(); setEditing(false); }} />
+      ) : (
+        <>
+          <div className="page-head">
+            <h1>{item.title}</h1>
+            <div className="actions">
+              <button type="button" className="secondary" onClick={() => setEditing(true)}>Modifica</button>
+              <button type="button" className="danger" onClick={remove}>Elimina</button>
+            </div>
+          </div>
+          {actionError && <p className="error">{actionError}</p>}
+          {item.content ? (
+            <div className="markdown"><Markdown>{item.content}</Markdown></div>
+          ) : (
+            <p className="muted">Questa lezione non ha ancora contenuto.</p>
+          )}
+        </>
+      )}
+    </section>
+  );
+}

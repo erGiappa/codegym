@@ -1,0 +1,38 @@
+spring:
+  application:
+    name: codegym
+  config:
+    # Unico file .env condiviso con docker compose (root del progetto).
+    # Il secondo percorso copre l'avvio dalla cartella backend/.
+    import:
+      - optional:file:.env[.properties]
+      - optional:file:../.env[.properties]
+  datasource:
+    url: jdbc:postgresql://localhost:5432/${POSTGRES_DB}
+    username: ${POSTGRES_USER}
+    password: ${POSTGRES_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      # Lo schema è gestito solo da Flyway.
+      ddl-auto: validate
+  flyway:
+    locations: classpath:db/migration
+
+server:
+  # Solo localhost: dalla LAN si passa esclusivamente da Nginx.
+  address: 127.0.0.1
+  port: 8080
+  servlet:
+    session:
+      timeout: 12h
+      cookie:
+        http-only: true
+        same-site: strict
+
+codegym:
+  auth:
+    username: ${CODEGYM_USERNAME}
+    password: ${CODEGYM_PASSWORD}
+  ollama:
+    base-url: ${OLLAMA_BASE_URL:http://localhost:11434}
