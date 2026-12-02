@@ -50,6 +50,17 @@ Le modifiche usano l'optimistic locking: se due PC modificano lo stesso elemento
 riceve un 409 e l'interfaccia propone di ricaricare la versione aggiornata.
 Dopo aver cambiato il backend va riavviato (`mvn spring-boot:run`); Flyway applica da solo le nuove migrazioni.
 
+## Sandbox degli esercizi (Fase 2)
+
+Il codice degli esercizi gira in un container Docker usa-e-getta con immagine `codegym-sandbox:1`.
+Va costruita una volta, e di nuovo dopo ogni modifica a `infra/sandbox/`:
+
+```bash
+docker build -t codegym-sandbox:1 infra/sandbox
+```
+
+Test di sicurezza della sandbox (backend avviato): `./infra/sandbox/security-check.sh`.
+
 ## Sicurezza
 
 - Docker Desktop → Settings → Resources → File sharing: rimuovi `/Users` e lascia solo le cartelle strettamente necessarie.

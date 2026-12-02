@@ -1,0 +1,187 @@
+import { useEffect, useRef, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import Markdown from 'react-markdown';
+import { apiRequest } from '../api/client.js';
+import Breadcrumb from '../catalog/Breadcrumb.jsx';
+import CodeEditor from '../exercise/CodeEditor.jsx';
+import ExerciseForm from '../exercise/ExerciseForm.jsx';
+import { itemPath } from '../catalog/kinds.js';
+
+const DRAFT_DELAY_MS = 1500;
+
+const STATUS_LABEL = {
+  PASSED: 'Tutti i test superati',
+  FAILED: 'Alcuni test non superati',
+  COMPILE_ERROR: 'Errore di compilazione',
+};
+const CASE_LABEL = {
+  PASSED: 'Superato',
+  WRONG_OUTPUT: 'Output diverso',
+  TIMEOUT: 'Tempo scaduto',
+  RUNTIME_ERROR: 'Errore a runtime',
+  OUTPUT_TOO_LONG: 'Output troppo lungo',
+};
+
+/** Esercizio: consegna, editor Java con bozza autosalvata, esecuzione dei test e modifica. */
+export default function ExercisePage() {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const [exercise, setExercise] = useState(null);
+  const [loadError, setLoadError] = useState(null);
+  const [editing, setEditing] = useState(false);
+  const [saveState, setSaveState] = useState('saved');
+  const [result, setResult] = useState(null);
+  const [runError, setRunError] = useState(null);
+  const [running, setRunning] = useState(false);
+  const [actionError, setActionError] = useState(null);
+
+  const codeRef = useRef('');
+  const timerRef = useRef(null);
+  const [editorKey, setEditorKey] = useState(0);
+
+  const load = async () => {
+    try {
+      const ex = await apiRequest(`/exercises/${id}`);
+      codeRef.current = ex.draftCode ?? ex.starterCode;
+      setExercise(ex);
+      setEditorKey((k) => k + 1);
+      setSaveState('saved');
+    } catch (e) {
+      setLoadError(e.message);
+    }
+  };
+
+  useEffect(() => {
+    setExercise(null);
+    setResult(null);
+    setRunError(null);
+    load();
+    return () => clearTimeout(timerRef.current);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id]);
+
+  const persistDraft = async () => {
+    setSaveState('saving');
+    try {
+      await apiRequest(`/exercises/${id}/draft`, { method: 'PUT', body: { code: codeRef.current } });
+      setSaveState('saved');
+    } catch {
+      setSaveState('error');
+    }
+  };
+
+  const onCodeChange = (value) => {
+    codeRef.current = value;
+    setSaveState('pending');
+    clearTimeout(timerRef.current);
+    timerRef.current = setTimeout(persistDraft, DRAFT_DELAY_MS);
+  };
+
+  const run = async () => {
+    clearTimeout(timerRef.current);
+    setRunning(true);
+    setRunError(null);
+    setResult(null);
+    try {
+      await persistDraft();
+      setResult(await apiRequest(`/exercises/${id}/runs`, { method: 'POST', body: { code: codeRef.current } }));
+    } catch (e) {
+      setRunError(e.message);
+    } finally {
+      setRunning(false);
+    }
+  };
+
+  const resetToStarter = () => {
+    if (!window.confirm('Sostituire il codice attuale con quello iniziale?')) return;
+    codeRef.current = exercise.starterCode;
+    setEditorKey((k) => k + 1);
+    onCodeChange(exercise.starterCode);
+  };
+
+  const save = async (values) => {
+    setExercise(await apiRequest(`/exercises/${id}`, { method: 'PUT', body: values }));
+    setEditing(false);
+  };
+
+  const remove = async () => {
+    if (!window.confirm(`Eliminare l'esercizio "${exercise.title}"? Verranno eliminate anche le sue bozze e le esecuzioni.`)) return;
+    try {
+      await apiRequest(`/exercises/${id}`, { method: 'DELETE' });
+      const parent = exercise.breadcrumb.at(-1);
+      navigate(itemPath(parent.kind, parent.id));
+    } catch (e) {
+      setActionError(e.message);
+    }
+  };
+
+  if (loadError) return <section className="card"><p className="error">{loadError}</p><Link to="/">Torna alle materie</Link></section>;
+  if (!exercise) return <p className="centered">Caricamento…</p>;
+
+  if (editing) {
+    return (
+      <section className="card">
+        <Breadcrumb crumbs={exercise.breadcrumb} current={exercise.title} />
+        <h1>Modifica esercizio</h1>
+        <ExerciseForm
+          initial={exercise}
+          submitLabel="Salva"
+          onSubmit={save}
+          onCancel={() => setEditing(false)}
+        />
+      </section>
+    );
+  }
+
+  return (
+    <section className="card exercise">
+      <Breadcrumb crumbs={exercise.breadcrumb} current={exercise.title} />
+      <div className="page-head">
+        <h1>{exercise.title}</h1>
+        <div className="actions">
+          <button type="button" className="secondary" onClick={() => setEditing(true)}>Modifica</button>
+          <button type="button" className="danger" onClick={remove}>Elimina</button>
+        </div>
+      </div>
+      {actionError && <p className="error">{actionError}</p>}
+      {exercise.statement && <div className="markdown"><Markdown>{exercise.statement}</Markdown></div>}
+
+      <div className="editor-toolbar">
+        <span className={`save-state ${saveState}`}>
+          {{ saved: 'Bozza salvata', pending: 'Modifiche non ancora salvate…', saving: 'Salvataggio…', error: 'Salvataggio non riuscito' }[saveState]}
+        </span>
+        <div className="actions">
+          <button type="button" className="secondary" onClick={resetToStarter}>Codice iniziale</button>
+          <button type="button" onClick={run} disabled={running}>{running ? 'Esecuzione…' : 'Esegui test'}</button>
+        </div>
+      </div>
+      <CodeEditor key={editorKey} initialValue={codeRef.current} onChange={onCodeChange} />
+
+      {runError && <p className="error">{runError}</p>}
+      {result && <ResultPanel result={result} />}
+    </section>
+  );
+}
+
+function ResultPanel({ result }) {
+  return (
+    <div className="result">
+      <p className={`result-banner ${result.status}`}>
+        <strong>{STATUS_LABEL[result.status]}</strong>
+        {result.status !== 'COMPILE_ERROR' && <span> — {result.passed}/{result.total} test</span>}
+      </p>
+      {result.compileOutput && <pre className="output error-output">{result.compileOutput}</pre>}
+      {result.cases.map((c) => (
+        <details key={c.position} open={c.status !== 'PASSED'} className={`case ${c.status}`}>
+          <summary>Test {c.position}: {CASE_LABEL[c.status]}</summary>
+          <div className="case-grid">
+            <div><h4>Input</h4><pre className="output">{c.stdin || '(vuoto)'}</pre></div>
+            <div><h4>Atteso</h4><pre className="output">{c.expectedOutput || '(vuoto)'}</pre></div>
+            <div><h4>Ottenuto</h4><pre className="output">{c.actualOutput || '(nessun output)'}</pre></div>
+          </div>
+          {c.truncated && <p className="muted small">L'output è stato troncato.</p>}
+        </details>
+      ))}
+    </div>
+  );
+}

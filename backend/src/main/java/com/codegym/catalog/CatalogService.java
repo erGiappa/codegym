@@ -58,7 +58,7 @@ public class CatalogService {
 
     public ContainerResponse updateSubject(Long id, ContainerRequest req) {
         Subject s = findSubject(id);
-        checkVersion(s, req.version());
+        s.checkVersion(req.version());
         s.setTitle(req.title().strip());
         s.setDescription(clean(req.description()));
         return toDto(subjects.saveAndFlush(s), null, null);
@@ -96,7 +96,7 @@ public class CatalogService {
 
     public ContainerResponse updateModule(Long id, ContainerRequest req) {
         LearningModule m = findModule(id);
-        checkVersion(m, req.version());
+        m.checkVersion(req.version());
         m.setTitle(req.title().strip());
         m.setDescription(clean(req.description()));
         m = modules.saveAndFlush(m);
@@ -135,7 +135,7 @@ public class CatalogService {
 
     public ContainerResponse updateTopic(Long id, ContainerRequest req) {
         Topic t = findTopic(id);
-        checkVersion(t, req.version());
+        t.checkVersion(req.version());
         t.setTitle(req.title().strip());
         t.setDescription(clean(req.description()));
         t = topics.saveAndFlush(t);
@@ -175,7 +175,7 @@ public class CatalogService {
 
     public LessonResponse updateLesson(Long id, LessonRequest req) {
         Lesson l = findLesson(id);
-        checkVersion(l, req.version());
+        l.checkVersion(req.version());
         l.setTitle(req.title().strip());
         l.setContent(clean(req.content()));
         l = lessons.saveAndFlush(l);
@@ -205,14 +205,6 @@ public class CatalogService {
         return lessons.findById(id).orElseThrow(() -> new NotFoundException("Lezione", id));
     }
 
-    private static void checkVersion(CatalogEntity entity, Long clientVersion) {
-        if (clientVersion == null) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Il campo version è obbligatorio");
-        }
-        if (!clientVersion.equals(entity.getVersion())) {
-            throw new ObjectOptimisticLockingFailureException(entity.getClass(), entity.getId());
-        }
-    }
 
     private static String clean(String text) {
         return text == null ? "" : text.strip();
@@ -225,6 +217,13 @@ public class CatalogService {
     private List<Crumb> moduleCrumbs(Topic t) {
         LearningModule m = findModule(t.getModuleId());
         return List.of(crumb("subject", findSubject(m.getSubjectId())), crumb("module", m));
+    }
+
+    /** Percorso di un argomento dalla materia in giù, argomento incluso. Lancia 404 se non esiste. */
+    @Transactional(readOnly = true)
+    public List<Crumb> topicPath(Long topicId) {
+        Topic t = findTopic(topicId);
+        return Stream.concat(moduleCrumbs(t).stream(), Stream.of(crumb("topic", t))).toList();
     }
 
     private List<Crumb> topicCrumbs(Lesson l) {

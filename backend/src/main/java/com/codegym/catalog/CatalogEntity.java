@@ -2,6 +2,10 @@ package com.codegym.catalog;
 
 import java.time.Instant;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
+import org.springframework.web.server.ResponseStatusException;
+
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
@@ -38,5 +42,15 @@ public abstract class CatalogEntity {
     public Instant getCreatedAt() { return createdAt; }
     public Instant getUpdatedAt() { return updatedAt; }
     public String getTitle() { return title; }
+
+    /** Confronta la version inviata dal client con quella attuale: se diversa, 409 (optimistic locking). */
+    public void checkVersion(Long clientVersion) {
+        if (clientVersion == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Il campo version è obbligatorio");
+        }
+        if (!clientVersion.equals(version)) {
+            throw new ObjectOptimisticLockingFailureException(getClass(), id);
+        }
+    }
     public void setTitle(String title) { this.title = title; }
 }

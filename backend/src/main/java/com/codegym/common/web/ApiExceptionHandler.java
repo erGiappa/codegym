@@ -17,6 +17,8 @@ import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
 import com.codegym.catalog.NotFoundException;
+import com.codegym.sandbox.SandboxBusyException;
+import com.codegym.sandbox.SandboxUnavailableException;
 
 /**
  * Error handling comune: tutte le API rispondono con ProblemDetail (RFC 9457).
@@ -51,5 +53,16 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     ProblemDetail integrity(DataIntegrityViolationException ex) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT,
                 "Operazione in conflitto con lo stato attuale dei dati (ad esempio l'elemento è stato eliminato).");
+    }
+
+    @ExceptionHandler(SandboxBusyException.class)
+    ProblemDetail busy(SandboxBusyException ex) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.SERVICE_UNAVAILABLE, ex.getMessage());
+    }
+
+    @ExceptionHandler(SandboxUnavailableException.class)
+    ProblemDetail unavailable(SandboxUnavailableException ex) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.SERVICE_UNAVAILABLE,
+                ex.getMessage() + ". Verifica che Docker sia in esecuzione e che l'immagine sia costruita.");
     }
 }

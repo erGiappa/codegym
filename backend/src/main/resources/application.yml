@@ -36,3 +36,9 @@ codegym:
     password: ${CODEGYM_PASSWORD}
   ollama:
     base-url: ${OLLAMA_BASE_URL:http://localhost:11434}
+  sandbox:
+    docker-command: docker
+    image: codegym-sandbox:1
+    # Esecuzioni contemporanee; le richieste extra attendono in coda.
+    concurrency: 2
+    queue-wait: 30s

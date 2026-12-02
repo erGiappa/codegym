@@ -5,6 +5,7 @@ import Breadcrumb from '../catalog/Breadcrumb.jsx';
 import ItemForm from '../catalog/ItemForm.jsx';
 import { itemPath, KINDS } from '../catalog/kinds.js';
 import { useCatalogItem } from '../catalog/useCatalogItem.js';
+import ExercisesSection from '../exercise/ExercisesSection.jsx';
 
 /** Pagina di una materia, un modulo o un argomento: descrizione, modifica ed elenco dei figli. */
 export default function ContainerPage({ kind }) {
@@ -70,6 +71,7 @@ export default function ContainerPage({ kind }) {
         <ItemForm kind={cfg.child} submitLabel={`Crea ${childCfg.label.toLowerCase()}`} onSubmit={createChild} onCancel={() => setMode(null)} />
       )}
       {children.length === 0 && mode !== 'create' && <p className="muted">Nessun elemento.</p>}
+      {kind === 'topic' && <ExercisesSection topicId={id} />}
       <ul className="catalog-list">
         {children.map((c) => (
           <li key={c.id}>

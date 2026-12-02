@@ -36,22 +36,22 @@ Aggiornare questo file al completamento di ogni step.
 - [x] Frontend: navigazione Materia → Modulo → Argomento → Lezione
 - [x] Frontend: visualizzazione lezioni in Markdown
 - [x] Frontend: creazione e modifica dei contenuti
-- [x] Verifica: contenuti creati da un PC e visibili dall'altro
+- [ ] Verifica: contenuti creati da un PC e visibili dall'altro
 
 ## Fase 2 — Sandbox ed esercizi
 
-- [ ] Migrazione: `exercise`, `test_case`, `submission`
-- [ ] Immagine Docker della sandbox (Java 21, utente non-root)
-- [ ] Interfaccia `CodeExecutor` e implementazione Docker
-- [ ] Restrizioni: niente rete, filesystem in sola lettura, tmpfs `noexec`, `cap-drop ALL`, `no-new-privileges`
-- [ ] Limiti: CPU, memoria, `--pids-limit`, `-Xmx`, timeout duro, troncamento output
-- [ ] Coda con massimo 2 esecuzioni simultanee
-- [ ] Flusso: compilazione, esecuzione dei test case, confronto output, salvataggio submission
-- [ ] API esercizi ed esecuzione
-- [ ] Frontend: editor Monaco con Java
-- [ ] Frontend: esecuzione, output ed esito dei test
-- [ ] Autosave della bozza sul server
-- [ ] Test di sicurezza: rete, loop infinito, fork bomb, memoria, output enorme, scrittura su disco
+- [x] Migrazione: `exercise`, `test_case`, `submission`
+- [x] Immagine Docker della sandbox (Java 21, utente non-root)
+- [x] Interfaccia `CodeExecutor` e implementazione Docker
+- [x] Restrizioni: niente rete, filesystem in sola lettura, tmpfs `noexec`, `cap-drop ALL`, `no-new-privileges`
+- [x] Limiti: CPU, memoria, `--pids-limit`, `-Xmx`, timeout duro, troncamento output
+- [x] Coda con massimo 2 esecuzioni simultanee
+- [x] Flusso: compilazione, esecuzione dei test case, confronto output, salvataggio submission
+- [x] API esercizi ed esecuzione
+- [x] Frontend: editor Monaco con Java
+- [x] Frontend: esecuzione, output ed esito dei test
+- [x] Autosave della bozza sul server
+- [x] Test di sicurezza: rete, loop infinito, fork bomb, memoria, output enorme, scrittura su disco
 
 ## Fase 3 — Progressi e Dashboard
 
