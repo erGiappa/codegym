@@ -23,6 +23,14 @@ public final class FeynmanDtos {
                                   FeynmanEvaluation evaluation, Instant createdAt) {
     }
 
+    /** Riepilogo di una sessione per il coach: solo punteggi e lacune, senza il testo delle spiegazioni. */
+    public record SessionSummary(Long id, FeynmanStatus status, Integer bestScore, Instant createdAt,
+                                 List<AttemptSummary> attempts) {
+    }
+
+    public record AttemptSummary(int sortOrder, int score, List<String> gaps) {
+    }
+
     /** Sessione con tutti i suoi tentativi, dal più vecchio al più recente. */
     public record SessionResponse(Long id, Long topicId, FeynmanStatus status, Integer bestScore,
                                   Instant passedAt, Instant createdAt, List<AttemptResponse> attempts) {

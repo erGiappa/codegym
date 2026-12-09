@@ -2,9 +2,12 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { apiRequest } from '../api/client.js';
 import ExerciseForm from './ExerciseForm.jsx';
+import { useAuth } from '../auth/AuthContext.jsx';
 
 /** Elenco degli esercizi di un argomento, con creazione inline. */
 export default function ExercisesSection({ topicId }) {
+  const { user } = useAuth();
+  const isAdmin = user?.role === 'ADMIN';
   const [exercises, setExercises] = useState(null);
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState(null);
@@ -31,9 +34,9 @@ export default function ExercisesSection({ topicId }) {
     <>
       <div className="page-head">
         <h2>Esercizi</h2>
-        {!creating && <button type="button" onClick={() => setCreating(true)}>Nuovo esercizio</button>}
+        {isAdmin && !creating && <button type="button" onClick={() => setCreating(true)}>Nuovo esercizio</button>}
       </div>
-      {creating && (
+      {isAdmin && creating && (
         <ExerciseForm submitLabel="Crea esercizio" onSubmit={create} onCancel={() => setCreating(false)} />
       )}
       {error && <p className="error">{error}</p>}

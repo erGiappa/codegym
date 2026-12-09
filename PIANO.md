@@ -9,7 +9,7 @@ Aggiornare questo file al completamento di ogni step.
 - [x] Host: macOS M4, 16 GB RAM
 - [x] Spring Boot **nativo** sull'host (non containerizzato)
 - [x] PostgreSQL e Nginx in Docker Compose; Ollama nativo
-- [x] Login minimo a utente singolo
+- [x] Login con due account: admin (crea e modifica i contenuti) e studente (esegue esercizi, usa Feynman e coach, sola lettura dei contenuti); le restrizioni sono nel backend
 - [x] Note di memoria del coach: scrittura automatica (senza approvazione)
 - [x] Java 21 per backend e sandbox
 - [x] Test degli esercizi: input da tastiera e output atteso (JUnit rimandato)
@@ -72,14 +72,14 @@ Aggiornare questo file al completamento di ogni step.
 
 ## Fase 5 — AI Learning Coach
 
-- [ ] Confronto di 2–3 modelli (tool calling, domande socratiche, valutazione Feynman)
-- [ ] Migrazione: `coach_conversation`, `coach_message`, `learner_memory`
-- [ ] Prompt di sistema socratico e composizione del contesto
-- [ ] Loop di tool calling con massimo N iterazioni
-- [ ] Tool di lettura: `getLesson`, `getExercise`, `getLastSubmissions`, `getTopicProgress`, `getFeynmanHistory`, `getLearnerMemory`
-- [ ] Memoria a lungo termine: scrittura automatica delle note del coach
-- [ ] Frontend: pannello chat contestuale con streaming
-- [ ] Finestra di contesto circa 8k token
+- [x] Confronto di 2–3 modelli (tool calling, domande socratiche, valutazione Feynman)
+- [x] Migrazione: `coach_conversation`, `coach_message`, `learner_memory`
+- [x] Prompt di sistema socratico e composizione del contesto
+- [x] Loop di tool calling con massimo N iterazioni
+- [x] Tool di lettura: `getLesson`, `getExercise`, `getLastSubmissions`, `getTopicProgress`, `getFeynmanHistory`, `getLearnerMemory`
+- [x] Memoria a lungo termine: scrittura automatica delle note del coach
+- [x] Frontend: pannello chat contestuale con streaming
+- [x] Finestra di contesto circa 8k token
 
 ## Fase 6 — Proposte AI e approvazione
 
@@ -89,6 +89,17 @@ Aggiornare questo file al completamento di ogni step.
 - [ ] API di approvazione e rifiuto (esecuzione tramite i servizi CRUD normali)
 - [ ] Frontend: coda delle proposte con approva/rifiuta
 - [ ] Verifica: nessuna modifica senza approvazione
+
+## Modifiche trasversali
+
+- [x] Ruoli `ADMIN` e `STUDENT` con credenziali in `.env` (account studente facoltativo)
+- [x] Backend: API di creazione, modifica ed eliminazione di materie, moduli, argomenti, lezioni ed esercizi riservate all'admin (403 per lo studente)
+- [x] `/api/auth/me` restituisce username e ruolo
+- [x] Frontend: pulsanti di modifica ed eliminazione, e creazione di materie ed esercizi, visibili solo all'admin
+- [x] Verifica permessi via API (admin e studente, con id inesistenti e body non validi)
+- [x] README: sezione Account e istruzioni di configurazione aggiornate
+- [ ] Impostare `CODEGYM_STUDENT_PASSWORD` in `.env` e riavviare il backend
+- [ ] Verifica end-to-end dal PC dello studente (accesso, esecuzione esercizi, coach)
 
 ## Note
 

@@ -28,7 +28,7 @@ Solo Nginx è raggiungibile dalla LAN. Backend, database e Ollama ascoltano escl
 ## Primo avvio
 
 ```bash
-cp .env.example .env            # poi modifica password e credenziali di login
+cp .env.example .env            # poi imposta password e credenziali di admin e studente
 cd frontend && npm install && npm run build && cd ..
 docker compose up -d            # PostgreSQL + Nginx
 cd backend && mvn spring-boot:run
@@ -89,6 +89,27 @@ fino a un minuto. Se Ollama non è in esecuzione l'interfaccia mostra l'errore e
 
 Limiti noti del modello locale: il punteggio può essere severo o indulgente e a volte segnala come errore una
 riformulazione corretta. Le lezioni fanno da riferimento: un argomento senza contenuto non può essere valutato.
+
+### Coach
+
+Nelle lezioni e negli esercizi, «Chiedi al coach» apre una chat contestuale. Il coach è socratico: guida con
+domande e non consegna la soluzione completa. Può leggere (in sola lettura) la lezione, l'esercizio, le ultime
+esecuzioni, i progressi e le sessioni Feynman dell'argomento, e tiene una memoria delle abitudini di studio
+(note scritte automaticamente, visibili via `GET /api/topics/{id}/coach/memory`). «Nuova conversazione» ricomincia
+la chat senza cancellare la memoria.
+
+Il coach usa lo stesso modello di `OLLAMA_MODEL`. Con `qwen3:4b` ogni passo del modello richiede di norma da 15 a
+80 secondi su un M4 da 16 GB, perché il modello ragiona prima di rispondere (il ragionamento non viene mostrato).
+Il confronto dei modelli e le ragioni della scelta sono in [docs/fase5-confronto-modelli.md](docs/fase5-confronto-modelli.md).
+
+## Account
+
+Ci sono due account, entrambi configurati in `.env`:
+
+- **Admin** (`CODEGYM_USERNAME` / `CODEGYM_PASSWORD`): crea, modifica ed elimina materie, moduli, argomenti, lezioni ed esercizi.
+- **Studente** (`CODEGYM_STUDENT_USERNAME` / `CODEGYM_STUDENT_PASSWORD`): legge i contenuti, esegue gli esercizi, salva le bozze e usa Feynman e il coach. Non può modificare i contenuti. Se `CODEGYM_STUDENT_PASSWORD` è vuota, l'account non viene creato.
+
+Il blocco è applicato dal backend (risposta 403); l'interfaccia nasconde solo i pulsanti di modifica.
 
 ## Sicurezza
 

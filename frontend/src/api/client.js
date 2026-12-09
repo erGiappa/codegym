@@ -58,3 +58,39 @@ export async function apiRequest(path, { method = 'GET', body, form } = {}) {
   }
   return response.json();
 }
+
+/**
+ * Richiesta POST con risposta in streaming (NDJSON: una riga JSON per evento). `onEvent` riceve ogni
+ * evento già decodificato; se lancia un'eccezione, lo stream viene interrotto e l'errore risale al chiamante.
+ */
+export async function apiStream(path, body, onEvent) {
+  await ensureCsrfCookie();
+  const response = await fetch(`/api${path}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-XSRF-TOKEN': readCookie('XSRF-TOKEN') },
+    body: JSON.stringify(body),
+    credentials: 'same-origin',
+  });
+  if (!response.ok) {
+    const problem = await response.json().catch(() => ({}));
+    throw new ApiError(response.status, problem.detail || `Richiesta fallita (${response.status})`, problem.errors);
+  }
+
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = '';
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    let newline = buffer.indexOf('\n');
+    while (newline >= 0) {
+      const line = buffer.slice(0, newline).trim();
+      buffer = buffer.slice(newline + 1);
+      if (line) onEvent(JSON.parse(line));
+      newline = buffer.indexOf('\n');
+    }
+  }
+  const rest = buffer.trim();
+  if (rest) onEvent(JSON.parse(rest));
+}

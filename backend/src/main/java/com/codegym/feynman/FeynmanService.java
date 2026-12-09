@@ -1,7 +1,9 @@
 package com.codegym.feynman;
 
 import com.codegym.feynman.FeynmanDtos.AttemptResponse;
+import com.codegym.feynman.FeynmanDtos.AttemptSummary;
 import com.codegym.feynman.FeynmanDtos.SessionResponse;
+import com.codegym.feynman.FeynmanDtos.SessionSummary;
 
 import java.time.Instant;
 import java.util.List;
@@ -70,6 +72,22 @@ public class FeynmanService {
     @Transactional(readOnly = true)
     public SessionResponse get(Long sessionId) {
         return toResponse(find(sessionId));
+    }
+
+    /** Storico sintetico delle ultime sessioni di un argomento, per il coach (punteggi e lacune). */
+    @Transactional(readOnly = true)
+    public List<SessionSummary> topicHistory(Long topicId) {
+        return sessions.findTop3ByTopicIdOrderByIdDesc(topicId).stream()
+                .map(s -> new SessionSummary(s.getId(), s.getStatus(), s.getBestScore(), s.getCreatedAt(),
+                        attempts.findBySessionIdOrderBySortOrderAsc(s.getId()).stream()
+                                .map(a -> summarize(a))
+                                .toList()))
+                .toList();
+    }
+
+    private AttemptSummary summarize(FeynmanAttempt attempt) {
+        FeynmanEvaluation evaluation = evaluator.fromJson(attempt.getEvaluation());
+        return new AttemptSummary(attempt.getSortOrder(), attempt.getScore(), evaluation.gaps());
     }
 
     /** Valuta una nuova spiegazione e la salva nella sessione. Chiamata lenta: nessuna transazione aperta. */

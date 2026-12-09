@@ -11,6 +11,9 @@ public interface FeynmanSessionRepository extends JpaRepository<FeynmanSession, 
 
     boolean existsByTopicIdAndStatus(Long topicId, FeynmanStatus status);
 
+    /** Le ultime sessioni di un argomento (anche superate), dalla più recente. */
+    List<FeynmanSession> findTop3ByTopicIdOrderByIdDesc(Long topicId);
+
     /** Sessioni ancora aperte con almeno un tentativo: i "ripassi" da completare. */
     List<FeynmanSession> findTop5ByStatusAndBestScoreIsNotNullOrderByUpdatedAtDesc(FeynmanStatus status);
 }

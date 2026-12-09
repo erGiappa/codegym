@@ -18,6 +18,10 @@ spring:
       ddl-auto: validate
   flyway:
     locations: classpath:db/migration
+  mvc:
+    async:
+      # Le risposte del coach sono in streaming e il modello locale può impiegare più dei 30 s di default.
+      request-timeout: 10m
 
 server:
   # Solo localhost: dalla LAN si passa esclusivamente da Nginx.
@@ -34,6 +38,9 @@ codegym:
   auth:
     username: ${CODEGYM_USERNAME}
     password: ${CODEGYM_PASSWORD}
+    # Account studente facoltativo: senza password non viene creato.
+    student-username: ${CODEGYM_STUDENT_USERNAME:}
+    student-password: ${CODEGYM_STUDENT_PASSWORD:}
   ollama:
     base-url: ${OLLAMA_BASE_URL:http://localhost:11434}
     # Modello usato per la valutazione Feynman (e poi per il coach). Deve essere presente in `ollama list`.

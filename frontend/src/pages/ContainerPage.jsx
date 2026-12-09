@@ -7,9 +7,12 @@ import { itemPath, KINDS } from '../catalog/kinds.js';
 import { useCatalogItem } from '../catalog/useCatalogItem.js';
 import ExercisesSection from '../exercise/ExercisesSection.jsx';
 import TopicProgress from '../progress/TopicProgress.jsx';
+import { useAuth } from '../auth/AuthContext.jsx';
 
 /** Pagina di una materia, un modulo o un argomento: descrizione, modifica ed elenco dei figli. */
 export default function ContainerPage({ kind }) {
+  const { user } = useAuth();
+  const isAdmin = user?.role === 'ADMIN';
   const { id } = useParams();
   const navigate = useNavigate();
   const cfg = KINDS[kind];
@@ -54,10 +57,12 @@ export default function ContainerPage({ kind }) {
         <>
           <div className="page-head">
             <h1>{item.title}</h1>
-            <div className="actions">
-              <button type="button" className="secondary" onClick={() => setMode('edit')}>Modifica</button>
-              <button type="button" className="danger" onClick={remove}>Elimina</button>
-            </div>
+            {isAdmin && (
+              <div className="actions">
+                <button type="button" className="secondary" onClick={() => setMode('edit')}>Modifica</button>
+                <button type="button" className="danger" onClick={remove}>Elimina</button>
+              </div>
+            )}
           </div>
           {item.description && <p className="muted">{item.description}</p>}
           {kind === 'topic' && <TopicProgress topicId={id} />}
@@ -68,7 +73,7 @@ export default function ContainerPage({ kind }) {
 
       <div className="page-head">
         <h2>{childCfg.plural}</h2>
-        {mode !== 'create' && <button type="button" onClick={() => setMode('create')}>Nuovo {childCfg.label.toLowerCase()}</button>}
+        {isAdmin && mode !== 'create' && <button type="button" onClick={() => setMode('create')}>Nuovo {childCfg.label.toLowerCase()}</button>}
       </div>
       {mode === 'create' && (
         <ItemForm kind={cfg.child} submitLabel={`Crea ${childCfg.label.toLowerCase()}`} onSubmit={createChild} onCancel={() => setMode(null)} />

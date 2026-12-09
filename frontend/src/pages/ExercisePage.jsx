@@ -4,8 +4,10 @@ import Markdown from 'react-markdown';
 import { apiRequest } from '../api/client.js';
 import Breadcrumb from '../catalog/Breadcrumb.jsx';
 import CodeEditor from '../exercise/CodeEditor.jsx';
+import CoachPanel from '../coach/CoachPanel.jsx';
 import ExerciseForm from '../exercise/ExerciseForm.jsx';
 import { itemPath } from '../catalog/kinds.js';
+import { useAuth } from '../auth/AuthContext.jsx';
 
 const DRAFT_DELAY_MS = 1500;
 
@@ -24,6 +26,8 @@ const CASE_LABEL = {
 
 /** Esercizio: consegna, editor Java con bozza autosalvata, esecuzione dei test e modifica. */
 export default function ExercisePage() {
+  const { user } = useAuth();
+  const isAdmin = user?.role === 'ADMIN';
   const { id } = useParams();
   const navigate = useNavigate();
   const [exercise, setExercise] = useState(null);
@@ -138,10 +142,12 @@ export default function ExercisePage() {
       <Breadcrumb crumbs={exercise.breadcrumb} current={exercise.title} />
       <div className="page-head">
         <h1>{exercise.title}</h1>
-        <div className="actions">
-          <button type="button" className="secondary" onClick={() => setEditing(true)}>Modifica</button>
-          <button type="button" className="danger" onClick={remove}>Elimina</button>
-        </div>
+        {isAdmin && (
+          <div className="actions">
+            <button type="button" className="secondary" onClick={() => setEditing(true)}>Modifica</button>
+            <button type="button" className="danger" onClick={remove}>Elimina</button>
+          </div>
+        )}
       </div>
       {actionError && <p className="error">{actionError}</p>}
       {exercise.statement && <div className="markdown"><Markdown>{exercise.statement}</Markdown></div>}
@@ -159,6 +165,7 @@ export default function ExercisePage() {
 
       {runError && <p className="error">{runError}</p>}
       {result && <ResultPanel result={result} />}
+      <CoachPanel topicId={exercise.topicId} exerciseId={Number(id)} />
     </section>
   );
 }

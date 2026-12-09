@@ -6,9 +6,13 @@ import Breadcrumb from '../catalog/Breadcrumb.jsx';
 import ItemForm from '../catalog/ItemForm.jsx';
 import { itemPath } from '../catalog/kinds.js';
 import { useCatalogItem } from '../catalog/useCatalogItem.js';
+import CoachPanel from '../coach/CoachPanel.jsx';
+import { useAuth } from '../auth/AuthContext.jsx';
 
 /** Lezione: testo in Markdown (renderizzato senza HTML grezzo) con modifica ed eliminazione. */
 export default function LessonPage() {
+  const { user } = useAuth();
+  const isAdmin = user?.role === 'ADMIN';
   const { id } = useParams();
   const navigate = useNavigate();
   const { item, setItem, error, reload } = useCatalogItem('lesson', id);
@@ -51,10 +55,12 @@ export default function LessonPage() {
         <>
           <div className="page-head">
             <h1>{item.title}</h1>
-            <div className="actions">
-              <button type="button" className="secondary" onClick={() => setEditing(true)}>Modifica</button>
-              <button type="button" className="danger" onClick={remove}>Elimina</button>
-            </div>
+            {isAdmin && (
+              <div className="actions">
+                <button type="button" className="secondary" onClick={() => setEditing(true)}>Modifica</button>
+                <button type="button" className="danger" onClick={remove}>Elimina</button>
+              </div>
+            )}
           </div>
           {actionError && <p className="error">{actionError}</p>}
           {item.content ? (
@@ -62,6 +68,7 @@ export default function LessonPage() {
           ) : (
             <p className="muted">Questa lezione non ha ancora contenuto.</p>
           )}
+          {topicId && <CoachPanel topicId={topicId} lessonId={Number(id)} />}
         </>
       )}
     </section>

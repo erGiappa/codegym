@@ -579,3 +579,52 @@ pre.error-output {
   color: var(--muted);
   margin: 0.5rem 0 0;
 }
+
+/* Coach (Fase 5): pannello chat contestuale in lezioni ed esercizi. */
+.coach {
+  margin-top: 1.5rem;
+  border-top: 1px solid var(--border);
+  padding-top: 1rem;
+}
+.coach-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.coach-panel {
+  margin-top: 0.75rem;
+}
+.coach-messages {
+  max-height: 420px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.25rem 0.25rem 0.25rem 0;
+}
+.coach-message {
+  max-width: 90%;
+  padding: 0.6rem 0.8rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+.coach-message.user {
+  align-self: flex-end;
+  background: transparent;
+  border-color: var(--accent);
+}
+.coach-message p {
+  margin: 0;
+}
+.coach-form {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-end;
+  margin-top: 0.5rem;
+}
+.coach-form textarea {
+  flex: 1;
+  resize: vertical;
+}

@@ -4,9 +4,12 @@ import { apiRequest } from '../api/client.js';
 import ItemForm from '../catalog/ItemForm.jsx';
 import { itemPath } from '../catalog/kinds.js';
 import Dashboard from '../progress/Dashboard.jsx';
+import { useAuth } from '../auth/AuthContext.jsx';
 
 /** Pagina iniziale: dashboard dei progressi, poi l'elenco delle materie (punto di ingresso del catalogo). */
 export default function HomePage() {
+  const { user } = useAuth();
+  const isAdmin = user?.role === 'ADMIN';
   const [subjects, setSubjects] = useState(null);
   const [dashboard, setDashboard] = useState(null);
   const [error, setError] = useState(null);
@@ -46,9 +49,9 @@ export default function HomePage() {
       <section className="card">
         <div className="page-head">
           <h2>Materie</h2>
-          {!creating && <button type="button" onClick={() => setCreating(true)}>Nuova materia</button>}
+          {isAdmin && !creating && <button type="button" onClick={() => setCreating(true)}>Nuova materia</button>}
         </div>
-        {creating && (
+        {isAdmin && creating && (
           <ItemForm kind="subject" submitLabel="Crea materia" onSubmit={create} onCancel={() => setCreating(false)} />
         )}
         {subjects && subjects.length === 0 && !creating && <p className="muted">Nessuna materia: creane una per iniziare.</p>}
