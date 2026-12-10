@@ -6,6 +6,7 @@ import HomePage from './pages/HomePage.jsx';
 import ContainerPage from './pages/ContainerPage.jsx';
 import LessonPage from './pages/LessonPage.jsx';
 import FeynmanPage from './feynman/FeynmanPage.jsx';
+import ProposalsPage from './proposals/ProposalsPage.jsx';
 
 // L'editor Monaco pesa molto: la pagina dell'esercizio si carica solo quando serve.
 const ExercisePage = lazy(() => import('./pages/ExercisePage.jsx'));
@@ -32,6 +33,7 @@ export default function App() {
               <span className="brand-name">code<span>gym</span></span>
             </Link>
             <div className="topbar-user">
+              {user.role === 'ADMIN' && <Link to="/proposals" className="link-button">Proposte</Link>}
               <span className="user-name">{user.username}</span>
               <button type="button" className="link-button" onClick={logout}>
                 Esci
@@ -48,6 +50,7 @@ export default function App() {
           <Route path="/modules/:id" element={<RequireAuth><ContainerPage kind="module" /></RequireAuth>} />
           <Route path="/topics/:id" element={<RequireAuth><ContainerPage kind="topic" /></RequireAuth>} />
           <Route path="/topics/:id/feynman" element={<RequireAuth><FeynmanPage /></RequireAuth>} />
+          <Route path="/proposals" element={<RequireAuth><ProposalsPage /></RequireAuth>} />
           <Route path="/lessons/:id" element={<RequireAuth><LessonPage /></RequireAuth>} />
           <Route path="/exercises/:id" element={<RequireAuth><Suspense fallback={<p className="centered" role="status">Caricamento…</p>}><ExercisePage /></Suspense></RequireAuth>} />
           <Route path="*" element={<Navigate to="/" replace />} />

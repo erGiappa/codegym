@@ -53,6 +53,8 @@ public class SecurityConfig {
                     for (HttpMethod method : List.of(HttpMethod.POST, HttpMethod.PUT, HttpMethod.DELETE)) {
                         auth.requestMatchers(method, CONTENT_DEFINITIONS).hasRole("ADMIN");
                     }
+                    // Coda delle proposte del coach: solo l'admin approva o rifiuta.
+                    auth.requestMatchers("/api/proposals/**").hasRole("ADMIN");
                     auth.anyRequest().authenticated();
                 })
                 .csrf(csrf -> csrf.spa())

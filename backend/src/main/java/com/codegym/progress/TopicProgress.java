@@ -27,6 +27,10 @@ public class TopicProgress {
     @Column(name = "studied_at")
     private Instant studiedAt;
 
+    /** Conferma esplicita dell'admin (proposta approvata): lo stato resta MASTERED anche senza le regole. */
+    @Column(name = "mastered_confirmed", nullable = false)
+    private boolean masteredConfirmed;
+
     @UpdateTimestamp
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
@@ -43,5 +47,7 @@ public class TopicProgress {
     public void setStatus(TopicStatus status) { this.status = status; }
     public Instant getStudiedAt() { return studiedAt; }
     public void setStudiedAt(Instant studiedAt) { this.studiedAt = studiedAt; }
+    public boolean isMasteredConfirmed() { return masteredConfirmed; }
+    public void setMasteredConfirmed(boolean masteredConfirmed) { this.masteredConfirmed = masteredConfirmed; }
     public Instant getUpdatedAt() { return updatedAt; }
 }

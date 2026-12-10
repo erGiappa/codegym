@@ -1829,3 +1829,43 @@ fieldset.tests legend {
     animation-iteration-count: 1 !important;
   }
 }
+
+/* Fase 6: coda delle proposte del coach (admin). */
+.proposal-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem;
+  margin-bottom: 1rem;
+}
+.proposal-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: center;
+}
+.proposal-kind {
+  font-size: 0.8rem;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid var(--accent);
+}
+.proposal-body {
+  margin: 0.75rem 0;
+}
+.proposal-code {
+  white-space: pre-wrap;
+  background: var(--surface);
+  padding: 0.5rem;
+  border-radius: var(--radius);
+}
+.proposal-tests {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.5rem 0;
+}
+.proposal-tests th,
+.proposal-tests td {
+  text-align: left;
+  padding: 0.3rem 0.5rem;
+  border-bottom: 1px solid var(--border);
+}

@@ -71,6 +71,15 @@ public class ProgressService {
         recompute(p);
     }
 
+    /** Conferma che l'argomento è padroneggiato (proposta approvata dall'admin). Lo stato non viene più ricalcolato. */
+    @Transactional
+    public void confirmMastered(Long topicId) {
+        catalog.topicPath(topicId); // 404 se l'argomento non esiste
+        TopicProgress p = findOrCreate(topicId);
+        p.setMasteredConfirmed(true);
+        recompute(p);
+    }
+
     /** Ricalcola lo stato dopo un cambio di esercizi o esecuzioni dell'argomento. */
     @Transactional
     public void refresh(Long topicId) {
@@ -149,7 +158,8 @@ public class ProgressService {
         // sfasare i conteggi. Il limite evita che un'esecuzione già salvata fallisca per questo.
         int solved = Math.min(total, Math.toIntExact(submissions.countSolvedInTopic(p.getTopicId())));
         boolean feynman = feynmanSessions.existsByTopicIdAndStatus(p.getTopicId(), FeynmanStatus.PASSED);
-        p.setStatus(ProgressRules.status(p.getStudiedAt() != null, total, solved, feynman));
+        TopicStatus computed = ProgressRules.status(p.getStudiedAt() != null, total, solved, feynman);
+        p.setStatus(p.isMasteredConfirmed() ? TopicStatus.MASTERED : computed);
         progress.save(p);
     }
 }
