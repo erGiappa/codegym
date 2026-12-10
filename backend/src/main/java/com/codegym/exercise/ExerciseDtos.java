@@ -47,6 +47,7 @@ public final class ExerciseDtos {
                              boolean truncated) {
     }
 
+    /** {@code submissionId} è null quando l'esecuzione non è stata salvata (test dell'admin). */
     public record RunResponse(Long submissionId, String status, String compileOutput, int passed, int total,
                               List<CaseResult> cases) {
     }

@@ -86,7 +86,7 @@ export default function ContainerPage({ kind }) {
             <p className="eyebrow">Nel percorso</p>
             <h2 id="children-heading">{childCfg.plural}</h2>
           </div>
-        {isAdmin && mode !== 'create' && <button type="button" onClick={() => setMode('create')}>Nuovo {childCfg.label.toLowerCase()}</button>}
+        {isAdmin && mode !== 'create' && <button type="button" onClick={() => setMode('create')}>{childCfg.newLabel}</button>}
         </div>
       {mode === 'create' && (
         <ItemForm kind={cfg.child} submitLabel={`Crea ${childCfg.label.toLowerCase()}`} onSubmit={createChild} onCancel={() => setMode(null)} />

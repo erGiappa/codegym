@@ -159,6 +159,7 @@ export default function ExercisePage() {
         <div className="editor-toolbar">
           <div className="editor-label">
             <span className="eyebrow">Il tuo spazio di lavoro</span>
+            {isAdmin && <span className="muted small">Modalità admin: le prove non vengono salvate e non modificano i progressi.</span>}
             <span className={`save-state ${saveState}`} role="status">
               {{ saved: 'Bozza salvata', pending: 'Modifiche non ancora salvate…', saving: 'Salvataggio…', error: 'Salvataggio non riuscito' }[saveState]}
             </span>

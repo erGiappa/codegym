@@ -66,6 +66,7 @@ export default function LessonPage() {
             )}
           </header>
           {actionError && <p className="page-message error" role="alert">{actionError}</p>}
+          {isAdmin && <p className="muted small">Modalità admin: aprire la lezione non segna lo studio dell'argomento.</p>}
           {item.content ? (
             <article className="markdown lesson-content"><Markdown>{item.content}</Markdown></article>
           ) : (

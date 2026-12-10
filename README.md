@@ -125,6 +125,8 @@ Ci sono due account, entrambi configurati in `.env`:
 
 Il blocco è applicato dal backend (risposta 403); l'interfaccia nasconde solo i pulsanti di modifica.
 
+L'admin può aprire lezioni ed eseguire esercizi per controllarli, ma non modifica i progressi: aprire una lezione non segna lo studio e le prove non vengono salvate. Le stesse azioni dello studente, invece, avanzano lo stato dell'argomento.
+
 ## Sicurezza
 
 - Docker Desktop → Settings → Resources → File sharing: rimuovi `/Users` e lascia solo le cartelle strettamente necessarie.
