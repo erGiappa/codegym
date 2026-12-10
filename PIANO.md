@@ -83,12 +83,15 @@ Aggiornare questo file al completamento di ogni step.
 
 ## Fase 6 — Proposte AI e approvazione
 
-- [ ] Migrazione: `ai_proposal`
-- [ ] Tool di proposta: `proposeExercise`, `proposeLessonEdit`, `proposeProgressUpdate`
-- [ ] Il coach non ha nessun tool che scriva direttamente su contenuti o progressi
-- [ ] API di approvazione e rifiuto (esecuzione tramite i servizi CRUD normali)
-- [ ] Frontend: coda delle proposte con approva/rifiuta
-- [ ] Verifica: nessuna modifica senza approvazione
+- [x] Migrazione: `ai_proposal` (più colonna `mastered_confirmed` su `topic_progress`)
+- [x] Tool di proposta: `proposeExercise`, `proposeLessonEdit`, `proposeProgressUpdate` (max 2 per risposta, legati all'argomento del turno)
+- [x] Il coach non ha nessun tool che scriva direttamente su contenuti o progressi
+- [x] API di approvazione e rifiuto (esecuzione tramite i servizi CRUD normali)
+- [x] Frontend: coda delle proposte con approva/rifiuta
+- [x] Verifica: nessuna modifica senza approvazione
+- [x] Studente bloccato sulla coda (403); approvazione su lezione cambiata → 409 senza sovrascrivere; doppia approvazione → 409
+- [ ] Verifica visiva della coda nel browser (non ancora fatta)
+- [ ] Rifiuto/approvazione con più decisioni concorrenti (non testato)
 
 ## Modifiche trasversali
 

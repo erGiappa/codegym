@@ -107,7 +107,11 @@ public class ExerciseService {
 
     // ---------- Esecuzione ----------
 
-    public RunResponse run(Long exerciseId, String code) {
+    /**
+     * Esegue il codice sui test. Con {@code record} = true la esecuzione viene salvata come submission e
+     * aggiorna i progressi; con false (test dell'admin) il risultato torna all'utente ma non lascia traccia.
+     */
+    public RunResponse run(Long exerciseId, String code, boolean record) {
         Exercise e = find(exerciseId);
         List<TestCase> tests = e.getTests();
         List<String> stdins = tests.stream().map(TestCase::getStdin).toList();
@@ -133,16 +137,19 @@ public class ExerciseService {
             overall = passed == tests.size() ? SubmissionStatus.PASSED : SubmissionStatus.FAILED;
         }
 
-        Submission s = new Submission();
-        s.setExerciseId(exerciseId);
-        s.setCode(code);
-        s.setStatus(overall.name());
-        s.setPassedCount(passed);
-        s.setTotalCount(tests.size());
-        s = submissions.save(s);
-        progress.refresh(e.getTopicId());
+        Long submissionId = null;
+        if (record) {
+            Submission s = new Submission();
+            s.setExerciseId(exerciseId);
+            s.setCode(code);
+            s.setStatus(overall.name());
+            s.setPassedCount(passed);
+            s.setTotalCount(tests.size());
+            submissionId = submissions.save(s).getId();
+            progress.refresh(e.getTopicId());
+        }
 
-        return new RunResponse(s.getId(), overall.name(), result.compileOutput(), passed, tests.size(), cases);
+        return new RunResponse(submissionId, overall.name(), result.compileOutput(), passed, tests.size(), cases);
     }
 
     @Transactional(readOnly = true)

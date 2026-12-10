@@ -41,17 +41,17 @@ export default function ExerciseForm({ initial, submitLabel, onSubmit, onCancel 
   return (
     <form className="item-form" onSubmit={submit}>
       <label>
-        Titolo
+        <span>Titolo</span>
         <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={200} required autoFocus />
         {fe.title && <span className="error">{fe.title}</span>}
       </label>
       <label>
-        Consegna (Markdown)
+        <span>Consegna (Markdown)</span>
         <textarea value={statement} onChange={(e) => setStatement(e.target.value)} rows={6} />
         {fe.statement && <span className="error">{fe.statement}</span>}
       </label>
       <label>
-        Codice iniziale (classe Main)
+        <span>Codice iniziale (classe Main)</span>
         <textarea
           value={starterCode}
           onChange={(e) => setStarterCode(e.target.value)}
@@ -88,7 +88,7 @@ export default function ExerciseForm({ initial, submitLabel, onSubmit, onCancel 
         </button>
       </fieldset>
 
-      {error && !Object.keys(fe).length && <p className="error">{error.message}</p>}
+      {error && !Object.keys(fe).length && <p className="page-message error" role="alert">{error.message}</p>}
       <div className="actions">
         <button type="submit" disabled={saving}>{submitLabel}</button>
         <button type="button" className="secondary" onClick={onCancel}>Annulla</button>

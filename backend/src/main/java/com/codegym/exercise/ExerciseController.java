@@ -3,6 +3,7 @@ package com.codegym.exercise;
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -13,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.codegym.common.security.Roles;
 import com.codegym.exercise.ExerciseDtos.DraftRequest;
 import com.codegym.exercise.ExerciseDtos.ExerciseRequest;
 import com.codegym.exercise.ExerciseDtos.ExerciseResponse;
@@ -68,8 +70,9 @@ public class ExerciseController {
     }
 
     @PostMapping("/exercises/{id}/runs")
-    public RunResponse run(@PathVariable Long id, @Valid @RequestBody RunRequest req) {
-        return service.run(id, req.code());
+    public RunResponse run(@PathVariable Long id, @Valid @RequestBody RunRequest req, Authentication authentication) {
+        // L'admin prova gli esercizi senza far progredire lo studio: la prova non viene salvata.
+        return service.run(id, req.code(), !Roles.isAdmin(authentication));
     }
 
     @GetMapping("/exercises/{id}/submissions")

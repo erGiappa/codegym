@@ -20,7 +20,7 @@ export default function TopicProgress({ topicId }) {
     <p className="topic-progress">
       <span className={`status-badge ${progress.status}`}>{STATUS_LABEL[progress.status]}</span>
       {progress.totalExercises > 0 && (
-        <span className="muted"> {progress.solvedExercises}/{progress.totalExercises} esercizi superati</span>
+        <span className="muted">{progress.solvedExercises}/{progress.totalExercises} esercizi superati</span>
       )}
     </p>
   );

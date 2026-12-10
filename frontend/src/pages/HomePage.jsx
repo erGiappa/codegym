@@ -39,31 +39,40 @@ export default function HomePage() {
   };
 
   return (
-    <>
-      <section className="card">
-        <h1>Dashboard</h1>
-        {error && <p className="error">{error}</p>}
-        {dashboard ? <Dashboard data={dashboard} /> : !error && <p>Caricamento…</p>}
-      </section>
+    <div className="home-page">
+      <header className="home-heading">
+        <div>
+          <p className="eyebrow">Il tuo spazio di studio</p>
+          <h1>Un passo alla volta.</h1>
+          <p className="home-intro">Impara un concetto, mettiti alla prova, poi insegnalo a modo tuo.</p>
+        </div>
+      </header>
 
-      <section className="card">
-        <div className="page-head">
-          <h2>Materie</h2>
+      {error && <p className="page-message error" role="alert">{error}</p>}
+      {dashboard ? <Dashboard data={dashboard} /> : !error && <p className="loading-note" role="status">Caricamento dei progressi…</p>}
+
+      <section className="subject-section" aria-labelledby="subjects-heading">
+        <div className="section-heading">
+          <div>
+            <p className="eyebrow">Il catalogo</p>
+            <h2 id="subjects-heading">Materie</h2>
+          </div>
           {isAdmin && !creating && <button type="button" onClick={() => setCreating(true)}>Nuova materia</button>}
         </div>
         {isAdmin && creating && (
           <ItemForm kind="subject" submitLabel="Crea materia" onSubmit={create} onCancel={() => setCreating(false)} />
         )}
-        {subjects && subjects.length === 0 && !creating && <p className="muted">Nessuna materia: creane una per iniziare.</p>}
-        <ul className="catalog-list">
+        {subjects && subjects.length === 0 && !creating && <p className="empty-note">Nessuna materia: creane una per iniziare.</p>}
+        <ul className="catalog-list subject-list">
           {subjects?.map((s) => (
             <li key={s.id}>
               <Link to={itemPath('subject', s.id)}>{s.title}</Link>
               {s.description && <span className="muted">{s.description}</span>}
+              <span className="catalog-arrow" aria-hidden="true">↗</span>
             </li>
           ))}
         </ul>
       </section>
-    </>
+    </div>
   );
 }

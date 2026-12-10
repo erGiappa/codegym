@@ -60,8 +60,8 @@ export default function FeynmanPage() {
     }
   };
 
-  if (topicError) return <section className="card"><p className="error">{topicError}</p><Link to="/">Torna alle materie</Link></section>;
-  if (!item) return <p className="centered">Caricamento…</p>;
+  if (topicError) return <section className="page-message error" role="alert"><p>{topicError}</p><Link to="/">Torna alle materie</Link></section>;
+  if (!item) return <p className="centered" role="status">Caricamento…</p>;
 
   const passed = session?.status === 'PASSED';
   const attempts = session?.attempts ?? [];
@@ -69,24 +69,27 @@ export default function FeynmanPage() {
   const previous = attempts.slice(0, -1).reverse();
 
   return (
-    <section className="card">
+    <section className="feynman-page">
       <Breadcrumb crumbs={item.breadcrumb} current={item.title} />
-      <div className="page-head">
-        <h1>Metodo Feynman</h1>
-        <Link to={itemPath('topic', topicId)}>Torna all'argomento</Link>
-      </div>
+      <header className="page-heading">
+        <div className="page-title">
+          <p className="eyebrow">Ripasso attivo · {item.title}</p>
+          <h1>Metodo Feynman</h1>
+        </div>
+        <Link className="back-link" to={itemPath('topic', topicId)}>Torna all'argomento</Link>
+      </header>
 
-      <p className="muted">
+      <p className="feynman-intro">
         Spiega «{item.title}» con parole semplici, come lo insegneresti a un principiante. Il coach confronta
         la tua spiegazione con le lezioni dell'argomento e indica cosa manca. Con almeno {PASS_SCORE}/100 la
         sessione è superata.
       </p>
 
-      {error && <p className="error">{error}</p>}
-      {!session && !error && <p>Caricamento…</p>}
+      {error && <p className="page-message error" role="alert">{error}</p>}
+      {!session && !error && <p className="loading-note" role="status">Preparazione della sessione…</p>}
 
       {passed && (
-        <div className="feynman-passed">
+        <div className="feynman-passed" role="status">
           <p>
             Sessione superata con {session.bestScore}/100.
             {' '}Se anche gli esercizi dell'argomento sono superati, l'argomento risulta padroneggiato.
@@ -96,40 +99,53 @@ export default function FeynmanPage() {
       )}
 
       {session && !passed && (
-        <form className="feynman-form" onSubmit={submit}>
-          <label htmlFor="feynman-text">
-            {attempts.length === 0 ? 'La tua spiegazione' : 'Nuova versione della spiegazione'}
-          </label>
-          <textarea
-            id="feynman-text"
-            rows={10}
-            maxLength={MAX_CHARS}
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            disabled={busy}
-            placeholder="Scrivi con parole tue cosa significa, come funziona e perché è importante…"
-          />
-          <div className="feynman-form-footer">
-            <span className="muted">{text.length}/{MAX_CHARS}</span>
-            <button type="submit" disabled={busy || text.trim().length === 0}>
-              {busy ? 'Valutazione in corso…' : 'Valuta spiegazione'}
-            </button>
+        <section className="writing-prompt">
+          <div className="writing-prompt-heading">
+            <span className="step-number">{String(attempts.length + 1).padStart(2, '0')}</span>
+            <div>
+              <p className="eyebrow">Metti a fuoco le idee</p>
+              <h2>{attempts.length === 0 ? 'La tua spiegazione' : 'Rivedi la spiegazione'}</h2>
+            </div>
           </div>
-          {busy && <p className="muted">Il modello locale può impiegare fino a un minuto.</p>}
-        </form>
+          <form className="feynman-form" onSubmit={submit}>
+            <label className="visually-hidden" htmlFor="feynman-text">La tua spiegazione</label>
+            <textarea
+              id="feynman-text"
+              rows={10}
+              maxLength={MAX_CHARS}
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              disabled={busy}
+              placeholder="Parti dall'idea centrale. Spiega come funziona e perché è utile, come se parlassi a un principiante."
+            />
+            <div className="feynman-form-footer">
+              <span className="muted" aria-live="polite">{text.length}/{MAX_CHARS} caratteri</span>
+              <button type="submit" disabled={busy || text.trim().length === 0}>
+                {busy ? 'Valutazione in corso…' : 'Valuta spiegazione'}
+              </button>
+            </div>
+            {busy && <p className="loading-note" role="status">La valutazione può richiedere fino a un minuto.</p>}
+          </form>
+        </section>
       )}
 
       {last && <EvaluationView attempt={last} />}
 
       {previous.length > 0 && (
         <section className="feynman-history">
-          <h2>Tentativi precedenti</h2>
+          <div className="section-heading">
+            <div>
+              <p className="eyebrow">Il tuo percorso</p>
+              <h2>Tentativi precedenti</h2>
+            </div>
+          </div>
           <ul className="catalog-list">
             {previous.map((a) => (
               <li key={a.id}>
                 <details>
                   <summary>
-                    Tentativo {a.sortOrder} · <span className={`feynman-score small ${a.passed ? 'passed' : ''}`}>{a.score}/100</span>
+                    <span>Tentativo {a.sortOrder}</span>
+                    <span className={`feynman-score small ${a.passed ? 'passed' : ''}`}>{a.score}/100</span>
                   </summary>
                   <p className="feynman-old-text">{a.explanation}</p>
                 </details>

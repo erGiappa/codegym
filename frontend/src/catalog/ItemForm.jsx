@@ -29,22 +29,34 @@ export default function ItemForm({ kind, initial, submitLabel, onSubmit, onCance
 
   return (
     <form className="item-form" onSubmit={submit}>
-      <label>
-        Titolo
-        <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={200} autoFocus required />
-        {titleError && <span className="error">{titleError}</span>}
-      </label>
-      <label>
-        {isLesson ? 'Testo (Markdown)' : 'Descrizione'}
-        <textarea
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          rows={isLesson ? 18 : 3}
-          className={isLesson ? 'mono' : undefined}
-        />
-        {textError && <span className="error">{textError}</span>}
-      </label>
-      {error && !titleError && !textError && <p className="error">{error.message}</p>}
+      <label htmlFor="item-title">Titolo</label>
+      <input
+        id="item-title"
+        value={title}
+        onChange={(e) => setTitle(e.target.value)}
+        maxLength={200}
+        autoFocus
+        required
+        aria-invalid={Boolean(titleError)}
+        aria-describedby={titleError ? 'item-title-error' : undefined}
+      />
+      <div className="field-error">
+        {titleError && <span id="item-title-error" className="error">{titleError}</span>}
+      </div>
+      <label htmlFor="item-text">{isLesson ? 'Testo (Markdown)' : 'Descrizione'}</label>
+      <textarea
+        id="item-text"
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        rows={isLesson ? 18 : 3}
+        className={isLesson ? 'mono' : undefined}
+        aria-invalid={Boolean(textError)}
+        aria-describedby={textError ? 'item-text-error' : undefined}
+      />
+      <div className="field-error">
+        {textError && <span id="item-text-error" className="error">{textError}</span>}
+      </div>
+      {error && !titleError && !textError && <p className="page-message error" role="alert">{error.message}</p>}
       <div className="actions">
         <button type="submit" disabled={saving}>{submitLabel}</button>
         <button type="button" className="secondary" onClick={onCancel}>Annulla</button>

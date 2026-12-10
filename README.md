@@ -90,6 +90,20 @@ fino a un minuto. Se Ollama non è in esecuzione l'interfaccia mostra l'errore e
 Limiti noti del modello locale: il punteggio può essere severo o indulgente e a volte segnala come errore una
 riformulazione corretta. Le lezioni fanno da riferimento: un argomento senza contenuto non può essere valutato.
 
+### Proposte del coach
+
+Il coach non modifica mai lezioni, esercizi o progressi. Quando lo studente chiede un esercizio o una correzione,
+oppure quando ritiene che un argomento sia padroneggiato, crea una **proposta** in attesa. L'admin la trova nella
+pagina «Proposte» (link nella barra in alto, visibile solo all'admin), la controlla e la approva o la rifiuta.
+
+- Approvando, la modifica viene eseguita con gli stessi servizi delle modifiche manuali.
+- Una proposta di modifica di lezione ricorda la versione della lezione al momento della proposta: se la lezione
+  è cambiata nel frattempo, l'approvazione viene rifiutata (409) e nulla viene sovrascritto.
+- Approvare «padroneggiato» fissa lo stato come `MASTERED` anche se le regole non lo prevedono. Non c'è ancora un
+  modo per annullare questa conferma dall'interfaccia.
+- Il coach può creare al massimo 2 proposte per risposta. Gli output attesi dei test proposti vanno sempre
+  verificati prima di approvare: il modello locale può sbagliarli.
+
 ### Coach
 
 Nelle lezioni e negli esercizi, «Chiedi al coach» apre una chat contestuale. Il coach è socratico: guida con
@@ -110,6 +124,8 @@ Ci sono due account, entrambi configurati in `.env`:
 - **Studente** (`CODEGYM_STUDENT_USERNAME` / `CODEGYM_STUDENT_PASSWORD`): legge i contenuti, esegue gli esercizi, salva le bozze e usa Feynman e il coach. Non può modificare i contenuti. Se `CODEGYM_STUDENT_PASSWORD` è vuota, l'account non viene creato.
 
 Il blocco è applicato dal backend (risposta 403); l'interfaccia nasconde solo i pulsanti di modifica.
+
+L'admin può aprire lezioni ed eseguire esercizi per controllarli, ma non modifica i progressi: aprire una lezione non segna lo studio e le prove non vengono salvate. Le stesse azioni dello studente, invece, avanzano lo stato dell'argomento.
 
 ## Sicurezza
 

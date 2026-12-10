@@ -1,6 +1,7 @@
 package com.codegym.progress;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -8,6 +9,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.codegym.common.security.Roles;
 import com.codegym.progress.ProgressDtos.Dashboard;
 import com.codegym.progress.ProgressDtos.TopicProgressResponse;
 
@@ -30,7 +32,11 @@ public class ProgressController {
     /** Chiamata dalla pagina della lezione: idempotente. */
     @PutMapping("/topics/{id}/progress/studied")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void markStudied(@PathVariable Long id) {
+    public void markStudied(@PathVariable Long id, Authentication authentication) {
+        // L'admin apre le lezioni per modificarle: non deve risultare come studio dello studente.
+        if (Roles.isAdmin(authentication)) {
+            return;
+        }
         service.markStudied(id);
     }
 

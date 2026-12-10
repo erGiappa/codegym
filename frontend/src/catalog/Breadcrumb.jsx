@@ -8,7 +8,7 @@ export default function Breadcrumb({ crumbs = [], current }) {
       <Link to="/">Materie</Link>
       {crumbs.map((c) => (
         <span key={`${c.kind}-${c.id}`}>
-          <span className="sep">/</span>
+          <span className="sep" aria-hidden="true">/</span>
           <Link to={itemPath(c.kind, c.id)} title={KINDS[c.kind].label}>
             {c.title}
           </Link>
@@ -16,8 +16,8 @@ export default function Breadcrumb({ crumbs = [], current }) {
       ))}
       {current && (
         <span>
-          <span className="sep">/</span>
-          {current}
+          <span className="sep" aria-hidden="true">/</span>
+          <span aria-current="page">{current}</span>
         </span>
       )}
     </nav>
