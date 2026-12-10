@@ -19,23 +19,28 @@ export default function App() {
   const { user, loading, logout } = useAuth();
 
   if (loading) {
-    return <p className="centered">Caricamento…</p>;
+    return <main className="loading-screen"><p className="centered" role="status">Caricamento…</p></main>;
   }
 
   return (
     <>
       {user && (
         <header className="topbar">
-          <Link to="/" className="brand">CODE GYM</Link>
-          <span className="topbar-user">
-            {user.username}
-            <button type="button" className="link-button" onClick={logout}>
-              Esci
-            </button>
-          </span>
+          <div className="topbar-inner">
+            <Link to="/" className="brand" aria-label="Code Gym, pagina iniziale">
+              <span className="brand-mark" aria-hidden="true">cg</span>
+              <span className="brand-name">code<span>gym</span></span>
+            </Link>
+            <div className="topbar-user">
+              <span className="user-name">{user.username}</span>
+              <button type="button" className="link-button" onClick={logout}>
+                Esci
+              </button>
+            </div>
+          </div>
         </header>
       )}
-      <main>
+      <main className="app-main">
         <Routes>
           <Route path="/login" element={user ? <Navigate to="/" replace /> : <LoginPage />} />
           <Route path="/" element={<RequireAuth><HomePage /></RequireAuth>} />
@@ -44,7 +49,7 @@ export default function App() {
           <Route path="/topics/:id" element={<RequireAuth><ContainerPage kind="topic" /></RequireAuth>} />
           <Route path="/topics/:id/feynman" element={<RequireAuth><FeynmanPage /></RequireAuth>} />
           <Route path="/lessons/:id" element={<RequireAuth><LessonPage /></RequireAuth>} />
-          <Route path="/exercises/:id" element={<RequireAuth><Suspense fallback={<p className="centered">Caricamento…</p>}><ExercisePage /></Suspense></RequireAuth>} />
+          <Route path="/exercises/:id" element={<RequireAuth><Suspense fallback={<p className="centered" role="status">Caricamento…</p>}><ExercisePage /></Suspense></RequireAuth>} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>

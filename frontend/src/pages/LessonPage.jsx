@@ -27,8 +27,8 @@ export default function LessonPage() {
       .catch((e) => console.warn('Progresso non registrato:', e.message));
   }, [id, topicId]);
 
-  if (error) return <section className="card"><p className="error">{error}</p><Link to="/">Torna alle materie</Link></section>;
-  if (!item) return <p className="centered">Caricamento…</p>;
+  if (error) return <section className="page-message error" role="alert"><p>{error}</p><Link to="/">Torna alle materie</Link></section>;
+  if (!item) return <p className="centered" role="status">Caricamento…</p>;
 
   const save = async (values) => {
     setItem(await apiRequest(`/lessons/${id}`, { method: 'PUT', body: { ...values, version: item.version } }));
@@ -47,26 +47,29 @@ export default function LessonPage() {
   };
 
   return (
-    <section className="card">
+    <section className="reading-page">
       <Breadcrumb crumbs={item.breadcrumb} current={item.title} />
       {editing ? (
         <ItemForm kind="lesson" initial={item} submitLabel="Salva" onSubmit={save} onCancel={() => setEditing(false)} onReload={async () => { await reload(); setEditing(false); }} />
       ) : (
         <>
-          <div className="page-head">
-            <h1>{item.title}</h1>
+          <header className="page-heading">
+            <div className="page-title">
+              <p className="eyebrow">Lezione</p>
+              <h1>{item.title}</h1>
+            </div>
             {isAdmin && (
               <div className="actions">
                 <button type="button" className="secondary" onClick={() => setEditing(true)}>Modifica</button>
                 <button type="button" className="danger" onClick={remove}>Elimina</button>
               </div>
             )}
-          </div>
-          {actionError && <p className="error">{actionError}</p>}
+          </header>
+          {actionError && <p className="page-message error" role="alert">{actionError}</p>}
           {item.content ? (
-            <div className="markdown"><Markdown>{item.content}</Markdown></div>
+            <article className="markdown lesson-content"><Markdown>{item.content}</Markdown></article>
           ) : (
-            <p className="muted">Questa lezione non ha ancora contenuto.</p>
+            <p className="empty-note">Questa lezione non ha ancora contenuto.</p>
           )}
           {topicId && <CoachPanel topicId={topicId} lessonId={Number(id)} />}
         </>

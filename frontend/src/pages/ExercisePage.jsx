@@ -119,12 +119,12 @@ export default function ExercisePage() {
     }
   };
 
-  if (loadError) return <section className="card"><p className="error">{loadError}</p><Link to="/">Torna alle materie</Link></section>;
-  if (!exercise) return <p className="centered">Caricamento…</p>;
+  if (loadError) return <section className="page-message error" role="alert"><p>{loadError}</p><Link to="/">Torna alle materie</Link></section>;
+  if (!exercise) return <p className="centered" role="status">Caricamento…</p>;
 
   if (editing) {
     return (
-      <section className="card">
+      <section className="exercise-page">
         <Breadcrumb crumbs={exercise.breadcrumb} current={exercise.title} />
         <h1>Modifica esercizio</h1>
         <ExerciseForm
@@ -138,32 +138,40 @@ export default function ExercisePage() {
   }
 
   return (
-    <section className="card exercise">
+    <section className="exercise-page">
       <Breadcrumb crumbs={exercise.breadcrumb} current={exercise.title} />
-      <div className="page-head">
-        <h1>{exercise.title}</h1>
+      <header className="page-heading">
+        <div className="page-title">
+          <p className="eyebrow">Esercizio Java</p>
+          <h1>{exercise.title}</h1>
+        </div>
         {isAdmin && (
           <div className="actions">
             <button type="button" className="secondary" onClick={() => setEditing(true)}>Modifica</button>
             <button type="button" className="danger" onClick={remove}>Elimina</button>
           </div>
         )}
-      </div>
-      {actionError && <p className="error">{actionError}</p>}
-      {exercise.statement && <div className="markdown"><Markdown>{exercise.statement}</Markdown></div>}
+      </header>
+      {actionError && <p className="page-message error" role="alert">{actionError}</p>}
+      {exercise.statement && <div className="markdown exercise-statement"><Markdown>{exercise.statement}</Markdown></div>}
 
-      <div className="editor-toolbar">
-        <span className={`save-state ${saveState}`}>
-          {{ saved: 'Bozza salvata', pending: 'Modifiche non ancora salvate…', saving: 'Salvataggio…', error: 'Salvataggio non riuscito' }[saveState]}
-        </span>
-        <div className="actions">
-          <button type="button" className="secondary" onClick={resetToStarter}>Codice iniziale</button>
-          <button type="button" onClick={run} disabled={running}>{running ? 'Esecuzione…' : 'Esegui test'}</button>
+      <section className="editor-workspace" aria-label="Ambiente di programmazione">
+        <div className="editor-toolbar">
+          <div className="editor-label">
+            <span className="eyebrow">Il tuo spazio di lavoro</span>
+            <span className={`save-state ${saveState}`} role="status">
+              {{ saved: 'Bozza salvata', pending: 'Modifiche non ancora salvate…', saving: 'Salvataggio…', error: 'Salvataggio non riuscito' }[saveState]}
+            </span>
+          </div>
+          <div className="actions">
+            <button type="button" className="secondary" onClick={resetToStarter}>Codice iniziale</button>
+            <button type="button" onClick={run} disabled={running}>{running ? 'Esecuzione…' : 'Esegui test'}</button>
+          </div>
         </div>
-      </div>
-      <CodeEditor key={editorKey} initialValue={codeRef.current} onChange={onCodeChange} />
+        <CodeEditor key={editorKey} initialValue={codeRef.current} onChange={onCodeChange} />
+      </section>
 
-      {runError && <p className="error">{runError}</p>}
+      {runError && <p className="page-message error" role="alert">{runError}</p>}
       {result && <ResultPanel result={result} />}
       <CoachPanel topicId={exercise.topicId} exerciseId={Number(id)} />
     </section>
@@ -173,7 +181,7 @@ export default function ExercisePage() {
 function ResultPanel({ result }) {
   return (
     <div className="result">
-      <p className={`result-banner ${result.status}`}>
+      <p className={`result-banner ${result.status}`} role="status">
         <strong>{STATUS_LABEL[result.status]}</strong>
         {result.status !== 'COMPILE_ERROR' && <span> — {result.passed}/{result.total} test</span>}
       </p>

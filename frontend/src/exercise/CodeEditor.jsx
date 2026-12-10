@@ -24,7 +24,7 @@ export default function CodeEditor({ initialValue, onChange }) {
     const editor = monaco.editor.create(container.current, {
       value: initialValue,
       language: 'java',
-      theme: 'vs-dark',
+      theme: 'vs',
       automaticLayout: true,
       minimap: { enabled: false },
       fontSize: 14,

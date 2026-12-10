@@ -82,7 +82,7 @@ export default function CoachPanel({ topicId, lessonId, exerciseId }) {
   };
 
   return (
-    <section className="coach">
+    <section className="coach" aria-label="Coach di studio">
       <div className="coach-head">
         <button type="button" className="secondary" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
           {open ? 'Chiudi il coach' : 'Chiedi al coach'}
@@ -100,7 +100,7 @@ export default function CoachPanel({ topicId, lessonId, exerciseId }) {
             Il coach ti guida con domande e non consegna la soluzione completa. Può usare i tuoi progressi
             e le tue ultime esecuzioni.
           </p>
-          <div className="coach-messages" ref={listRef} aria-live="polite">
+          <div className="coach-messages" ref={listRef} role="log" aria-live="polite" aria-relevant="additions text">
             {messages === null && !error && <p className="muted">Caricamento…</p>}
             {messages?.length === 0 && <p className="muted">Nessuna domanda ancora.</p>}
             {messages?.map((m) => (
@@ -111,9 +111,11 @@ export default function CoachPanel({ topicId, lessonId, exerciseId }) {
               </div>
             ))}
           </div>
-          {error && <p className="error">{error}</p>}
+          {error && <p className="page-message error" role="alert">{error}</p>}
           <form className="coach-form" onSubmit={send}>
+            <label className="visually-hidden" htmlFor="coach-message">Scrivi una domanda al coach</label>
             <textarea
+              id="coach-message"
               rows={3}
               maxLength={2000}
               value={text}

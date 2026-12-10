@@ -32,19 +32,22 @@ export default function ExercisesSection({ topicId }) {
 
   return (
     <>
-      <div className="page-head">
-        <h2>Esercizi</h2>
+      <div className="section-heading exercise-section-heading">
+        <div>
+          <p className="eyebrow">Pratica</p>
+          <h2>Esercizi</h2>
+        </div>
         {isAdmin && !creating && <button type="button" onClick={() => setCreating(true)}>Nuovo esercizio</button>}
       </div>
       {isAdmin && creating && (
         <ExerciseForm submitLabel="Crea esercizio" onSubmit={create} onCancel={() => setCreating(false)} />
       )}
-      {error && <p className="error">{error}</p>}
-      {exercises && exercises.length === 0 && !creating && <p className="muted">Nessun esercizio.</p>}
-      <ul className="catalog-list">
+      {error && <p className="page-message error" role="alert">{error}</p>}
+      {exercises && exercises.length === 0 && !creating && <p className="empty-note">Nessun esercizio in questo argomento.</p>}
+      <ul className="catalog-list exercise-list">
         {exercises?.map((x) => (
           <li key={x.id}>
-            <Link to={`/exercises/${x.id}`}>{x.title}</Link>
+            <Link to={`/exercises/${x.id}`}>{x.title}<span aria-hidden="true">↗</span></Link>
           </li>
         ))}
       </ul>
