@@ -3,6 +3,9 @@ import Markdown from 'react-markdown';
 import { apiRequest, apiStream } from '../api/client.js';
 
 const PENDING_ID = 'pending';
+const MAX_MESSAGE_LENGTH = 2000;
+const DIRECT_HELP_REQUEST =
+  'Mi sono bloccato. Spiegami direttamente il dubbio e il prossimo passaggio concreto, con un esempio se serve. Non farmi altre domande prima di avermi aiutato.';
 
 /**
  * Pannello del coach, contestuale alla lezione o all'esercizio aperti. Le risposte arrivano in streaming.
@@ -37,9 +40,9 @@ export default function CoachPanel({ topicId, lessonId, exerciseId }) {
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight });
   }, [messages]);
 
-  const send = async (event) => {
-    event.preventDefault();
-    const content = text.trim();
+  const send = async (event, message = text) => {
+    event?.preventDefault();
+    const content = message.trim();
     if (!content || busy) return;
     setBusy(true);
     setError(null);
@@ -71,6 +74,15 @@ export default function CoachPanel({ topicId, lessonId, exerciseId }) {
     }
   };
 
+  const askForDirectHelp = () => {
+    const question = text.trim();
+    const remainingLength = MAX_MESSAGE_LENGTH - DIRECT_HELP_REQUEST.length - 2;
+    const message = question
+      ? `${question.slice(0, remainingLength)}\n\n${DIRECT_HELP_REQUEST}`
+      : DIRECT_HELP_REQUEST;
+    send(null, message);
+  };
+
   const newConversation = async () => {
     setError(null);
     try {
@@ -97,8 +109,8 @@ export default function CoachPanel({ topicId, lessonId, exerciseId }) {
       {open && (
         <div className="coach-panel">
           <p className="muted small">
-            Il coach ti guida con domande e non consegna la soluzione completa. Può usare i tuoi progressi
-            e le tue ultime esecuzioni.
+            Il coach di solito ti guida con domande. Se ti blocchi, usa “Sono bloccato” per ricevere una spiegazione
+            diretta e un prossimo passo concreto. Può usare i tuoi progressi e le ultime esecuzioni.
           </p>
           <div className="coach-messages" ref={listRef} role="log" aria-live="polite" aria-relevant="additions text">
             {messages === null && !error && <p className="muted">Caricamento…</p>}
@@ -117,7 +129,7 @@ export default function CoachPanel({ topicId, lessonId, exerciseId }) {
             <textarea
               id="coach-message"
               rows={3}
-              maxLength={2000}
+              maxLength={MAX_MESSAGE_LENGTH}
               value={text}
               onChange={(e) => setText(e.target.value)}
               onKeyDown={(e) => {
@@ -126,9 +138,19 @@ export default function CoachPanel({ topicId, lessonId, exerciseId }) {
               disabled={busy}
               placeholder="Cosa hai provato? Dove ti blocchi? (Cmd/Ctrl+Invio per inviare)"
             />
-            <button type="submit" disabled={busy || text.trim().length === 0}>
-              {busy ? 'In attesa…' : 'Invia'}
-            </button>
+            <div className="coach-form-actions">
+              <button
+                type="button"
+                className="secondary"
+                onClick={askForDirectHelp}
+                disabled={busy}
+              >
+                Sono bloccato
+              </button>
+              <button type="submit" disabled={busy || text.trim().length === 0}>
+                {busy ? 'In attesa…' : 'Invia'}
+              </button>
+            </div>
           </form>
         </div>
       )}

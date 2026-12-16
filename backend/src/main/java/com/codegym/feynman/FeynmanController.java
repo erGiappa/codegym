@@ -32,6 +32,11 @@ public class FeynmanController {
         return service.open(topicId);
     }
 
+    @PostMapping("/topics/{topicId}/feynman/reset")
+    public SessionResponse reset(@PathVariable Long topicId) {
+        return service.resetTopic(topicId);
+    }
+
     @GetMapping("/feynman/sessions/{id}")
     public SessionResponse get(@PathVariable Long id) {
         return service.get(id);

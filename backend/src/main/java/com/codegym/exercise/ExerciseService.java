@@ -92,6 +92,14 @@ public class ExerciseService {
         progress.refresh(e.getTopicId());
     }
 
+    /** Elimina bozza e tentativi dell'esercizio, poi ricalcola i progressi dell'argomento. */
+    @Transactional
+    public void resetHistory(Long id) {
+        Exercise e = find(id);
+        submissions.deleteAllByExerciseId(id);
+        progress.refresh(e.getTopicId());
+    }
+
     // ---------- Bozze ----------
 
     @Transactional

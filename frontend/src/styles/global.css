@@ -715,6 +715,15 @@ button.link-button:hover:not(:disabled) {
   font-weight: 620;
 }
 
+.page-heading > .actions {
+  flex: 0 0 auto;
+  align-items: center;
+}
+
+.page-heading > .actions .back-link {
+  white-space: nowrap;
+}
+
 .catalog-page > .muted {
   max-width: 68ch;
   margin-bottom: 1.2rem;
@@ -1428,6 +1437,13 @@ fieldset.tests legend {
   margin-top: 0.75rem;
 }
 
+.coach-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
 .coach-form textarea {
   min-height: 82px;
   flex: 1;
@@ -1797,6 +1813,10 @@ fieldset.tests legend {
 
   .coach-form button {
     align-self: flex-end;
+  }
+
+  .coach-form-actions {
+    width: 100%;
   }
 
   .feynman-form-footer {

@@ -74,6 +74,9 @@ Aprire una lezione registra lo studio; eseguire un esercizio o crearlo/eliminarl
 La dashboard (pagina iniziale) mostra l'avanzamento, gli ultimi argomenti attivi, gli esercizi in sospeso
 e i ripassi Feynman.
 
+Lo studente può azzerare un singolo esercizio: vengono eliminate bozza e cronologia delle esecuzioni e il codice
+iniziale viene ricaricato. Il reset ricalcola anche i progressi dell'argomento.
+
 Dopo aver cambiato il backend va riavviato: Flyway applica la migrazione `V4__progress.sql`.
 
 ## Metodo Feynman (Fase 4)
@@ -89,6 +92,9 @@ fino a un minuto. Se Ollama non è in esecuzione l'interfaccia mostra l'errore e
 
 Limiti noti del modello locale: il punteggio può essere severo o indulgente e a volte segnala come errore una
 riformulazione corretta. Le lezioni fanno da riferimento: un argomento senza contenuto non può essere valutato.
+
+Lo studente può anche azzerare tutte le sessioni e le spiegazioni Feynman di un singolo argomento. Lo storico
+viene cancellato e si apre una nuova sessione; i progressi sono ricalcolati di conseguenza.
 
 ### Proposte del coach
 
@@ -106,11 +112,12 @@ pagina «Proposte» (link nella barra in alto, visibile solo all'admin), la cont
 
 ### Coach
 
-Nelle lezioni e negli esercizi, «Chiedi al coach» apre una chat contestuale. Il coach è socratico: guida con
-domande e non consegna la soluzione completa. Può leggere (in sola lettura) la lezione, l'esercizio, le ultime
-esecuzioni, i progressi e le sessioni Feynman dell'argomento, e tiene una memoria delle abitudini di studio
-(note scritte automaticamente, visibili via `GET /api/topics/{id}/coach/memory`). «Nuova conversazione» ricomincia
-la chat senza cancellare la memoria.
+Nelle lezioni e negli esercizi, «Chiedi al coach» apre una chat contestuale. Di norma il coach guida con domande;
+se lo studente si blocca, il pulsante «Sono bloccato» chiede una spiegazione diretta e un prossimo passo concreto.
+Se viene chiesta esplicitamente, il coach può anche spiegare la soluzione completa di un esercizio. Può leggere
+(in sola lettura) la lezione, l'esercizio, le ultime esecuzioni, i progressi e le sessioni Feynman dell'argomento,
+e tiene una memoria delle abitudini di studio (note scritte automaticamente, visibili via
+`GET /api/topics/{id}/coach/memory`). «Nuova conversazione» ricomincia la chat senza cancellare la memoria.
 
 Il coach usa lo stesso modello di `OLLAMA_MODEL`. Con `qwen3:4b` ogni passo del modello richiede di norma da 15 a
 80 secondi su un M4 da 16 GB, perché il modello ragiona prima di rispondere (il ragionamento non viene mostrato).

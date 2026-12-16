@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { apiRequest } from '../api/client.js';
+import { useAuth } from '../auth/AuthContext.jsx';
 import Breadcrumb from '../catalog/Breadcrumb.jsx';
 import { itemPath } from '../catalog/kinds.js';
 import { useCatalogItem } from '../catalog/useCatalogItem.js';
@@ -14,11 +15,14 @@ const PASS_SCORE = 80; // Specchio di FeynmanRules.PASS_SCORE nel backend.
  * e si itera finché la spiegazione raggiunge la soglia. Ogni tentativo resta nello storico.
  */
 export default function FeynmanPage() {
+  const { user } = useAuth();
+  const isStudent = user?.role === 'STUDENT';
   const { id: topicId } = useParams();
   const { item, error: topicError } = useCatalogItem('topic', topicId);
   const [session, setSession] = useState(null);
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
+  const [resetting, setResetting] = useState(false);
   const [error, setError] = useState(null);
 
   // Apre la sessione attiva dell'argomento (o ne crea una nuova).
@@ -39,6 +43,24 @@ export default function FeynmanPage() {
       setText('');
     } catch (e) {
       setError(e.message);
+    }
+  };
+
+  const resetHistory = async () => {
+    const confirmed = window.confirm(
+      'Azzerare lo storico Feynman di questo argomento? Verranno cancellate tutte le sessioni e le spiegazioni salvate. Questa operazione non si può annullare.',
+    );
+    if (!confirmed) return;
+
+    setResetting(true);
+    setError(null);
+    try {
+      setSession(await apiRequest(`/topics/${topicId}/feynman/reset`, { method: 'POST' }));
+      setText('');
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setResetting(false);
     }
   };
 
@@ -76,7 +98,19 @@ export default function FeynmanPage() {
           <p className="eyebrow">Ripasso attivo · {item.title}</p>
           <h1>Metodo Feynman</h1>
         </div>
-        <Link className="back-link" to={itemPath('topic', topicId)}>Torna all'argomento</Link>
+        <div className="actions">
+          {isStudent && (
+            <button
+              type="button"
+              className="danger"
+              onClick={resetHistory}
+              disabled={!session || busy || resetting}
+            >
+              {resetting ? 'Reset…' : 'Azzera storico'}
+            </button>
+          )}
+          <Link className="back-link" to={itemPath('topic', topicId)}>Torna all'argomento</Link>
+        </div>
       </header>
 
       <p className="feynman-intro">
