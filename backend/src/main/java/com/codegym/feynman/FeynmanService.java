@@ -69,6 +69,19 @@ public class FeynmanService {
         return toResponse(session);
     }
 
+    /** Cancella tutti i tentativi e le sessioni dell'argomento, quindi apre una sessione vuota. */
+    @Transactional
+    public SessionResponse resetTopic(Long topicId) {
+        synchronized (openLock) {
+            catalog.topicPath(topicId);
+            attempts.deleteByTopicId(topicId);
+            sessions.deleteByTopicId(topicId);
+            FeynmanSession freshSession = sessions.save(new FeynmanSession(topicId));
+            progress.refresh(topicId);
+            return toResponse(freshSession);
+        }
+    }
+
     @Transactional(readOnly = true)
     public SessionResponse get(Long sessionId) {
         return toResponse(find(sessionId));

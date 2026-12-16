@@ -48,6 +48,8 @@ public class SecurityConfig {
         http
                 .authorizeHttpRequests(auth -> {
                     auth.requestMatchers("/api/health", "/api/auth/csrf").permitAll();
+                    auth.requestMatchers(HttpMethod.POST, "/api/exercises/*/reset",
+                            "/api/topics/*/feynman/reset").hasRole("STUDENT");
                     // Scritture sulla definizione dei contenuti: solo admin. Le bozze, le esecuzioni
                     // (/exercises/{id}/draft, /runs) e le altre azioni restano aperte allo studente.
                     for (HttpMethod method : List.of(HttpMethod.POST, HttpMethod.PUT, HttpMethod.DELETE)) {

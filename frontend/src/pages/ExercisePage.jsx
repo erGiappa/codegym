@@ -33,6 +33,7 @@ export default function ExercisePage() {
   const [exercise, setExercise] = useState(null);
   const [loadError, setLoadError] = useState(null);
   const [editing, setEditing] = useState(false);
+  const [resetting, setResetting] = useState(false);
   const [saveState, setSaveState] = useState('saved');
   const [result, setResult] = useState(null);
   const [runError, setRunError] = useState(null);
@@ -103,6 +104,31 @@ export default function ExercisePage() {
     onCodeChange(exercise.starterCode);
   };
 
+  const resetHistory = async () => {
+    const confirmed = window.confirm(
+      'Azzerare questo esercizio? Verranno cancellate la bozza e tutte le esecuzioni salvate; il codice iniziale non verrà modificato.',
+    );
+    if (!confirmed) return;
+
+    clearTimeout(timerRef.current);
+    setResetting(true);
+    setActionError(null);
+    try {
+      await apiRequest(`/exercises/${id}/reset`, { method: 'POST' });
+      const ex = await apiRequest(`/exercises/${id}`);
+      codeRef.current = ex.draftCode ?? ex.starterCode;
+      setExercise(ex);
+      setEditorKey((key) => key + 1);
+      setSaveState('saved');
+      setResult(null);
+      setRunError(null);
+    } catch (e) {
+      setActionError(e.message);
+    } finally {
+      setResetting(false);
+    }
+  };
+
   const save = async (values) => {
     setExercise(await apiRequest(`/exercises/${id}`, { method: 'PUT', body: values }));
     setEditing(false);
@@ -166,7 +192,19 @@ export default function ExercisePage() {
           </div>
           <div className="actions">
             <button type="button" className="secondary" onClick={resetToStarter}>Codice iniziale</button>
-            <button type="button" onClick={run} disabled={running}>{running ? 'Esecuzione…' : 'Esegui test'}</button>
+            {!isAdmin && (
+              <button
+                type="button"
+                className="danger"
+                onClick={resetHistory}
+                disabled={running || resetting || saveState === 'pending' || saveState === 'saving'}
+              >
+                {resetting ? 'Reset…' : 'Azzera esercizio'}
+              </button>
+            )}
+            <button type="button" onClick={run} disabled={running || resetting}>
+              {running ? 'Esecuzione…' : 'Esegui test'}
+            </button>
           </div>
         </div>
         <CodeEditor key={editorKey} initialValue={codeRef.current} onChange={onCodeChange} />

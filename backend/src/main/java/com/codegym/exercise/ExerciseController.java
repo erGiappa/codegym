@@ -25,7 +25,7 @@ import com.codegym.exercise.ExerciseDtos.SubmissionSummary;
 
 import jakarta.validation.Valid;
 
-/** API degli esercizi: CRUD, bozza autosalvata, esecuzione e storico. */
+/** API degli esercizi: CRUD, bozza autosalvata, esecuzione, storico e reset dello studente. */
 @RestController
 @RequestMapping("/api")
 public class ExerciseController {
@@ -61,6 +61,12 @@ public class ExerciseController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable Long id) {
         service.delete(id);
+    }
+
+    @PostMapping("/exercises/{id}/reset")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void resetHistory(@PathVariable Long id) {
+        service.resetHistory(id);
     }
 
     @PutMapping("/exercises/{id}/draft")
